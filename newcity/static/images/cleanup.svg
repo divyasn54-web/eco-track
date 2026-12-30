@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <rect width="100%" height="100%" fill="#e9f5eb"/>
+  <g fill="#2e7d32">
+    <rect x="60" y="300" width="80" height="120" rx="12"/>
+    <rect x="160" y="280" width="80" height="140" rx="12"/>
+    <rect x="260" y="320" width="80" height="100" rx="12"/>
+  </g>
+  <g fill="#66bb6a">
+    <circle cx="640" cy="120" r="70"/>
+    <path d="M600 120 Q640 60 680 120 Q640 130 600 120" fill="#fff" opacity="0.08"/>
+  </g>
+  <text x="50" y="60" font-size="34" fill="#145214" font-family="Arial, sans-serif">Cleanup Drive</text>
+  <text x="50" y="95" font-size="18" fill="#365a35">Collect plastics & waste • Tools provided</text>
+</svg>

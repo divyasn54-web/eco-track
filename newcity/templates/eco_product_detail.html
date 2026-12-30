@@ -1,0 +1,114 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ product.name }} — Eco Products</title>
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet" />
+  <style>
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;line-height:1.5;color:#e8e8ff;margin:0;padding:24px;background:transparent !important}
+    .container{max-width:800px;margin:0 auto}
+    header h1{color:#2e7d32;margin-bottom:6px}
+    .product-detail{background:#ffffff;border-radius:10px;padding:24px;margin-bottom:18px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+    .product-image{height:300px;border-radius:8px;background:#e9f5eb;margin-bottom:20px;background-size:cover;background-position:center}
+    .product-meta{font-size:0.9rem;color:#3b6b45;margin-bottom:8px;font-weight:700}
+    .product-title{font-size:1.5rem;color:#123a22;margin:0 0 12px}
+    .product-description{color:#365a35;margin-bottom:20px;line-height:1.6}
+    .product-price{font-size:1.8rem;font-weight:700;color:#2e7d32;margin-bottom:20px}
+    .stock-info{font-size:1rem;color:#666;margin-bottom:20px}
+    .purchase-form{background:#f8fdf8;border-radius:8px;padding:20px;border:1px solid #e0f0e0}
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-weight:700;color:#2e7d32;margin-bottom:4px}
+    .form-group input,.form-group textarea,.form-group select{width:100%;padding:10px;border-radius:6px;border:1px solid #ddd;font-family:inherit}
+    .form-group textarea{height:80px;resize:vertical}
+    .btn{display:inline-block;background:#66bb6a;padding:12px 24px;border-radius:20px;color:white;text-decoration:none;font-weight:700;border:none;cursor:pointer;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-shadow:0.5px 0.5px 0 rgba(0,0,0,0.1)}
+    .btn:hover{background:#5aad5a}
+    .like-toggle{background:#e8f5e9;color:#2e7d32;border:2px solid #4caf50;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;}
+    .like-toggle.liked{background:#2e7d32;color:#fff;border-color:#1b5e20;}
+    .btn-secondary{background:#2e7d32;color:#fff;padding:10px 20px;border-radius:16px;text-decoration:none;font-weight:700;margin-left:10px}
+    .back-link{margin-bottom:20px;display:inline-block;color:#2e7d32;text-decoration:none;font-weight:700}
+    .back-link:hover{text-decoration:underline}
+    @media (max-width:600px){body{padding:12px}.product-image{height:200px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav style="margin-bottom:16px;">
+      <a href="{% url 'home' %}" class="btn-secondary">Home</a>
+      <a href="{% url 'eco_products' %}" class="btn-secondary">Shop</a>
+      <a href="{% url 'view_cart' %}" class="btn-secondary">Cart</a>
+    </nav>
+    <a href="{% url 'eco_products' %}" class="back-link">← Back to Products</a>
+
+    <div class="product-detail">
+      {% if product.image %}
+        <div class="product-image" style="background-image:url('{{ product.image.url }}')"></div>
+      {% else %}
+        {% if 'loofah' in product.name|lower or 'sponge' in product.name|lower %}
+          <div class="product-image" style="background-image:url('{% static 'images/natural_loofah_sponge.svg' %}');"></div>
+        {% else %}
+          <div class="product-image" style="background-image:url('{% static 'images/eco_placeholder.png' %}');display:flex;align-items:center;justify-content:center;font-size:5rem">
+            {% if 'toothbrush' in product.name|lower or 'soap' in product.name|lower %}
+              🧴
+            {% elif 'bottle' in product.name|lower or 'straws' in product.name|lower or 'cutlery' in product.name|lower %}
+              🥤
+            {% elif 'bag' in product.name|lower %}
+              🛍️
+            {% elif 'shirt' in product.name|lower or 'clothing' in product.get_category_display|lower %}
+              👕
+            {% elif 'solar' in product.name|lower or 'charger' in product.name|lower %}
+              🔋
+            {% elif 'wrap' in product.name|lower or 'trash' in product.name|lower %}
+              🌿
+            {% elif 'notebook' in product.name|lower %}
+              📔
+            {% else %}
+              🌱
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endif %}
+
+      <div class="product-meta">{{ product.get_category_display }}</div>
+      <h1 class="product-title">{{ product.name }}</h1>
+      <p class="product-description">{{ product.description }}</p>
+      <div class="product-price">₹{{ product.price }}</div>
+      <div class="stock-info">Available Stock: {{ product.stock_quantity }}</div>
+
+      {# Upload option removed permanently from eco shop UI #}
+      {% if user.is_authenticated %}
+        {% if product.stock_quantity > 0 %}
+          <form method="post" class="purchase-form" action="{% url 'add_to_cart' product.id %}">
+            {% csrf_token %}
+            <h3 style="color:#2e7d32;margin-bottom:16px">Add To Cart</h3>
+
+            <div class="form-group">
+              <label for="quantity">Quantity:</label>
+              <select name="quantity" id="quantity">
+                {% for i in "12345678910" %}
+                  {% if forloop.counter <= product.stock_quantity %}
+                    <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+
+            <button type="submit" class="btn">Add to Cart</button>
+          </form>
+          <p style="margin-top:20px"><a href="{% url 'view_cart' %}" class="btn-secondary">Go to Cart</a></p>
+        {% else %}
+          <div style="background:#fff3cd;color:#856404;padding:12px;border-radius:6px;margin-top:20px">
+            This product is currently out of stock.
+          </div>
+        {% endif %}
+      {% else %}
+        <div style="background:#d1ecf1;color:#0c5460;padding:12px;border-radius:6px;margin-top:20px">
+          <strong>Please <a href="{% url 'login' %}" style="color:#0c5460;text-decoration:underline">login</a> to add to cart.</strong>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% include "_report_cta.html" %}
+</body>
+</html>

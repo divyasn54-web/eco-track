@@ -1,0 +1,320 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Checkout — GreenShop</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#e8f5e9,#c8e6c9);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+
+.container{
+width:100%;
+max-width:620px;
+background:#ffffff;
+padding:30px;
+border-radius:18px;
+box-shadow:0 14px 28px rgba(0,0,0,0.17);
+border:1px solid rgba(46,125,50,0.15);
+}
+
+h1{
+text-align:center;
+color:#2e7d32;
+margin-bottom:18px;
+font-size:2rem;
+letter-spacing:0.02em;
+}
+
+label{
+display:block;
+margin-top:12px;
+margin-bottom:6px;
+font-weight:600;
+color:#2e7d32;
+}
+
+input, textarea{
+width:100%;
+padding:12px 14px;
+margin-bottom:8px;
+border:1px solid #b2dfdb;
+border-radius:10px;
+background:#f6fff7;
+transition:all .2s ease;
+font-size:0.95rem;
+}
+
+input:focus, textarea:focus{
+outline:none;
+border-color:#43a047;
+box-shadow:0 0 5px rgba(67,160,71,0.25);
+}
+
+.section-title{
+font-weight:800;
+margin:20px 0 12px;
+color:#2e7d32;
+font-size:1.15rem;
+}
+
+.tabs{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+background:#edf7ee;
+border-radius:10px;
+overflow:hidden;
+margin-bottom:15px;
+}
+
+.tab{
+text-align:center;
+padding:12px 0;
+cursor:pointer;
+font-weight:700;
+color:#2e7d32;
+border-right:1px solid rgba(46,125,50,0.2);
+transition:background .2s ease,color .2s ease;
+}
+
+.tab:last-child{border-right:none;}
+
+.tab.active{
+background:#2e7d32;
+color:#fff;
+}
+
+.tab:hover:not(.active){
+background:#c8e6c9;
+}
+
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+.upi-apps{
+display:flex;
+gap:8px;
+margin:12px 0;
+}
+
+.upi-app{
+flex:1;
+padding:10px;
+border:1px solid #a5d6a7;
+border-radius:8px;
+text-align:center;
+cursor:pointer;
+background:#fff;
+font-weight:700;
+color:#2e7d32;
+}
+
+.upi-app.active,
+.upi-app:hover{
+background:#a5d6a7;
+color:#1b5e20;
+}
+
+.qr-container{
+padding:20px;
+border:2px dashed #81c784;
+border-radius:12px;
+background:#f6fff7;
+text-align:center;
+}
+
+.qr-display{
+display:flex;
+justify-content:center;
+margin:15px 0;
+}
+
+.qr-display canvas{
+border:3px solid #2e7d32;
+border-radius:10px;
+padding:10px;
+background:#fff;
+}
+
+.btn{
+width:100%;
+padding:14px;
+border:none;
+border-radius:12px;
+background:#2e7d32;
+color:#fff;
+font-size:1.05rem;
+font-weight:800;
+cursor:pointer;
+margin-top:16px;
+box-shadow:0 6px 8px rgba(67,160,71,0.3);
+}
+
+.btn:hover{background:#1b5e20;}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🧾 Checkout</h1>
+
+<form method="POST">
+{% csrf_token %}
+
+<!-- DELIVERY -->
+<div class="section-title">📍 Delivery Details</div>
+
+<label>Full Name</label>
+<input type="text" name="name" required>
+
+<label>Email</label>
+<input type="email" name="email" required>
+
+<label>Phone</label>
+<input type="text" name="phone" required>
+
+<label>Shipping Address</label>
+<textarea name="shipping_address" rows="3" required></textarea>
+
+<!-- PAYMENT -->
+<div class="section-title">💰 Payment Method</div>
+
+<div class="tabs">
+<div class="tab active" onclick="openTab(event, 'cod')">COD</div>
+<div class="tab" onclick="openTab(event, 'upi')">UPI</div>
+<div class="tab" onclick="openTab(event, 'card')">Card</div>
+<div class="tab" onclick="openTab(event, 'qr')">QR Pay</div>
+<div class="tab" onclick="openTab(event, 'netbanking')">NetBanking</div>
+</div>
+
+<!-- COD -->
+<div id="cod" class="tab-content active">
+<p>💵 Pay when product is delivered.</p>
+<input type="hidden" name="payment" value="cod">
+</div>
+
+<!-- UPI -->
+<div id="upi" class="tab-content">
+<div class="upi-apps">
+<div class="upi-app">📱 GPay</div>
+<div class="upi-app">📲 PhonePe</div>
+<div class="upi-app">💳 Paytm</div>
+</div>
+
+<input type="text" name="upi_id" placeholder="Enter UPI ID (example@upi)">
+<input type="hidden" name="payment" value="upi">
+</div>
+
+<!-- CARD -->
+<div id="card" class="tab-content">
+<input type="text" placeholder="Card Number">
+<input type="text" placeholder="Expiry MM/YY">
+<input type="text" placeholder="CVV">
+<input type="hidden" name="payment" value="card">
+</div>
+
+<!-- QR CODE PAYMENT -->
+<div id="qr" class="tab-content">
+<div class="qr-container">
+<p style="text-align: center; color: #2e7d32; margin-bottom: 15px; font-weight: 700;">📲 Scan QR Code to Pay (Demo)</p>
+<div id="qrcode" class="qr-display"></div>
+<p style="text-align: center; color: #666; margin-top: 12px; font-size: 0.9rem;">Demo QR code - scans to Google search with payment details</p>
+<input type="hidden" name="upi_id" id="qr_upi" value="merchant@paytm">
+<input type="hidden" name="payment" value="qr">
+</div>
+</div>
+
+<!-- NET BANKING -->
+<div id="netbanking" class="tab-content">
+<input type="text" name="bank_name" placeholder="Enter Bank Name">
+</div>
+
+<input type="hidden" name="payment_method" id="paymentMethod" value="cod">
+
+<button type="submit" class="btn">
+✅ Proceed to Payment
+</button>
+
+</form>
+
+</div>
+
+<script>
+
+function openTab(e, tabName){
+let tabs = document.getElementsByClassName("tab");
+let contents = document.getElementsByClassName("tab-content");
+
+/* remove active */
+for(let t of tabs){ t.classList.remove("active"); }
+for(let c of contents){ c.classList.remove("active"); }
+
+/* activate */
+document.getElementById(tabName).classList.add("active");
+e.currentTarget.classList.add("active");
+
+document.getElementById('paymentMethod').value = tabName;
+
+/* Generate QR code if QR tab is selected */
+if(tabName === 'qr'){
+  generateQRCode();
+}
+}
+
+// Generate QR code on page load so it's ready
+document.addEventListener('DOMContentLoaded', function() {
+    generateQRCode();
+});
+
+function generateQRCode(){
+let qrDiv = document.getElementById('qrcode');
+qrDiv.innerHTML = ''; /* clear previous QR */
+
+if (typeof QRCode === 'undefined') {
+    qrDiv.innerHTML = '<p style="color: red;">QR Code library not loaded. Please refresh the page.</p>';
+    return;
+}
+
+let amount = {{ total|default:0 }};
+// For demo purposes, generate a QR code with a simple URL that can be scanned
+let demoUrl = 'https://www.google.com/search?q=GreenCity+Payment+Amount:' + amount + '+Ref:' + Date.now();
+console.log('Generating QR code with URL:', demoUrl);
+
+try {
+    new QRCode(qrDiv, {
+        text: demoUrl,
+        width: 250,
+        height: 250,
+        colorDark: '#2e7d32',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+    });
+    console.log('QR code generated successfully');
+} catch (error) {
+    console.error('QR Code generation failed:', error);
+    qrDiv.innerHTML = '<p style="color: red;">QR Code generation failed. Please try again.</p>';
+}
+}
+
+</script>
+
+{% include "_report_cta.html" %}
+</body>
+</html>

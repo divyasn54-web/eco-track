@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register | EcoTrack
+  </title>
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/logo.css' %}?v=2" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to right, #56ab2f, #a8e063);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding: 20px;
+    }
+    header{background:#2e7d32;color:#fff;padding:20px;position:sticky;top:0;z-index:100;border-radius:8px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:15px;width:100%;max-width:900px}
+    header h1{font-size:1.8rem;flex:1;margin:0;text-align:center}
+    header nav{flex:1;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    header nav a{color:#c8e6c9;text-decoration:none;font-weight:600;transition:0.3s;font-size:0.9rem}
+    header nav a:hover{color:#fff}
+
+    .leaf {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      background: url('{% static "images/leaf1.svg" %}') no-repeat center/contain;
+      animation: floatLeaf 10s linear infinite;
+      opacity: 0.95;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.22));
+      z-index: 3;
+    }
+
+    @keyframes floatLeaf {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(50vh) rotate(180deg); }
+      100% { transform: translateY(100vh) rotate(360deg); }
+    }
+
+  .bg-plant{position:fixed;pointer-events:none;z-index:0;opacity:0.18;filter:grayscale(0) saturate(120%);}
+  .bg-plant.p1{left:-4%;bottom:2%;width:460px;transform:rotate(-6deg)}
+  .bg-plant.p2{right:-6%;top:6%;width:400px;transform:rotate(4deg)}
+  .bg-plant.p3{left:6%;top:8%;width:340px;transform:rotate(-4deg)}
+
+  .register-anim { display:block; margin: 0 auto 12px auto; width:140px; height:140px; object-fit:contain; animation: pulseScale 2.6s ease-in-out infinite; box-shadow: 0 10px 30px rgba(0,0,0,0.22); border-radius:12px }
+  @keyframes pulseScale {0%{transform:scale(0.95);}50%{transform:scale(1.08);}100%{transform:scale(0.95);} }
+
+    .register-container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 40px 50px;
+      border-radius: 20px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 370px;
+      position: relative;
+      z-index: 2;
+      animation: fadeIn 1.3s ease-in-out;
+    }
+
+    .register-container h2 {
+      margin-bottom: 20px;
+      color: #2e7d32;
+      font-size: 1.8rem;
+      animation: slideIn 1.5s ease;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid #81c784;
+      font-size: 1em;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #2e7d32;
+      box-shadow: 0 0 5px #81c784;
+    }
+
+    button {
+      background: #2e7d32;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 15px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #1b5e20;
+      transform: scale(1.05);
+    }
+
+    .back-home {
+      display: block;
+      margin-top: 20px;
+      color: #388e3c;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .back-home:hover {
+      color: #1b5e20;
+    }
+
+    .slogan {
+      width: 100%;
+      text-align: center;
+      font-size: 1.2rem;
+      color: white;
+      font-weight: 600;
+      letter-spacing: 1px;
+      overflow: visible;
+      padding: 20px;
+      z-index: 5;
+    }
+
+    @keyframes fadeIn {from { opacity: 0; transform: translateY(30px);}to { opacity: 1; transform: translateY(0);} }
+    @keyframes slideIn {from { transform: translateY(-30px); opacity: 0;}to { transform: translateY(0); opacity: 1;}}
+
+    .float-leaf {position:fixed;pointer-events:none;opacity:0.15;z-index:0;font-size:3rem;}
+    @keyframes float {0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-30px) rotate(10deg);}}
+    .float-leaf {animation:float 6s ease-in-out infinite;}
+  </style>
+</head>
+<body>
+  <div class="float-leaf">🍃</div>
+  <div class="float-leaf">🌿</div>
+  <div class="float-leaf">🌱</div>
+  <div class="float-leaf">🌳</div>
+
+  <img class="bg-plant p1" src="{% static 'images/plant1.svg' %}" alt="">
+  <img class="bg-plant p2" src="{% static 'images/plant2.svg' %}" alt="">
+  <img class="bg-plant p3" src="{% static 'images/plant1.svg' %}" alt="">
+
+  <header>
+    <h1>🌿 Register</h1>
+    <nav>
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'report_pollution' %}">Report</a>
+      <a href="{% url 'pollution_reports_list' %}">Hotspots</a>
+      <a href="{% url 'about' %}">About</a>
+      <a href="{% url 'login' %}">Login</a>
+    </nav>
+  </header>
+
+  <div class="slogan">🌱 "Let's build a cleaner, greener tomorrow together!" 🌎</div>
+
+  <div class="register-container">
+    <h2>🌿 Register</h2>
+
+    {% if messages %}
+      <div style="color:red;font-weight:600;margin-bottom:10px;">
+        {% for msg in messages %}
+          {{ msg }}<br>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'register' %}" autocomplete="off">
+      {% csrf_token %}
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="email" name="email" placeholder="Email" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+      <button type="submit">Register</button>
+    </form>
+
+    <div style="margin-top:12px">
+      Already have an account? <a href="{% url 'login' %}">Log in</a>
+    </div>
+    <a href="{% url 'home' %}" class="back-home">← Back to Home</a>
+  </div>
+
+{% include "_report_cta.html" %}
+</body>
+</html>

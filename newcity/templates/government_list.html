@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Map - Report Issues & Contact Government | Green City</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/logo.css' %}?v=2" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body {background:transparent !important;color:#e8e8ff;overflow-x:hidden;}
+    header {background:#1565c0;color:#fff;padding:20px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;}
+    header h1 {font-size:2rem;margin-bottom:0;flex:1;text-align:center;}
+    .nav-links {display:flex;justify-content:center;gap:20px;margin-top:10px;flex-wrap:wrap;}
+    .nav-links a {color:#e0f2f1;text-decoration:none;font-weight:600;transition:0.3s;}
+    .nav-links a:hover {color:#fff;text-decoration:underline;}
+    .container {max-width:1200px;margin:30px auto;padding:20px;}
+    .section-title {color:#1565c0;font-size:1.8rem;margin-bottom:10px;text-align:center;}
+    .section-subtitle {color:#666;text-align:center;margin-bottom:20px;font-size:1rem;}
+    .filter-panel {background:#e3f2fd;border:1px solid #90caf9;border-radius:10px;padding:14px;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:20px;}
+    .live-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end;background:#fff;padding:16px;border-radius:12px;margin-bottom:22px;box-shadow:0 4px 14px rgba(0,0,0,.08);}
+    .live-filters label {display:block;color:#1565c0;font-weight:600;margin-bottom:6px;}
+    .live-filters input,.live-filters select {width:100%;padding:10px 12px;border:1px solid #90caf9;border-radius:8px;font-size:1rem;background:#fff;color:#333;}
+    .live-filters input:focus,.live-filters select:focus {outline:3px solid rgba(21,101,192,.18);border-color:#1565c0;}
+    .filter-summary {grid-column:1/-1;color:#555;font-size:.95rem;}
+    .clear-filters {padding:10px 14px;border:0;border-radius:8px;background:#1565c0;color:#fff;font-weight:600;cursor:pointer;}
+    .clear-filters:hover {background:#0d47a1;}
+    #map {width:100%;height:350px;border-radius:12px;margin-bottom:30px;box-shadow:0 6px 20px rgba(0,0,0,0.1);}
+    .officials-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;}
+    .official-card {background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.1);transition:0.3s;border-top:4px solid #42a5f5;}
+    .official-card:hover {transform:translateY(-8px);box-shadow:0 10px 30px rgba(0,0,0,0.15);}
+    .official-header {display:flex;align-items:center;gap:15px;margin-bottom:15px;}
+    .official-avatar {width:60px;height:60px;border-radius:50%;background:#e3f2fd;display:flex;align-items:center;justify-content:center;font-size:1.8rem;}
+    .official-info h3 {color:#1565c0;font-size:1.1rem;margin-bottom:3px;}
+    .official-position {color:#1976d2;font-weight:600;font-size:0.85rem;}
+    .official-department {background:#fff3e0;color:#e65100;padding:6px 12px;border-radius:6px;font-size:0.85rem;font-weight:600;margin:8px 0;display:inline-block;}
+    .official-contact {background:#e3f2fd;padding:12px;border-radius:8px;margin:12px 0;border-left:3px solid #42a5f5;}
+    .contact-item {display:flex;align-items:center;gap:8px;margin:5px 0;font-size:0.9rem;}
+    .contact-item strong {color:#1565c0;min-width:80px;}
+    .official-location {color:#666;font-size:0.9rem;margin:10px 0;}
+    .official-jurisdiction {background:#f3e5f5;padding:10px 12px;border-radius:6px;color:#6a1b9a;font-size:0.9rem;margin:10px 0;border-left:3px solid #ab47bc;}
+    .official-description {color:#555;font-size:0.9rem;line-height:1.5;margin:10px 0;}
+    .helpline-badge {display:inline-block;background:#c8e6c9;color:#1b5e20;padding:8px 14px;border-radius:20px;font-size:0.85rem;font-weight:600;margin:8px 0;border:1px solid #66bb6a;}
+    .btn {display:inline-block;padding:10px 20px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer;text-decoration:none;font-weight:600;transition:0.3s;text-align:center;width:100%;}
+    .btn:hover {background:#0d47a1;transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,0.2);}
+    .empty-state {text-align:center;color:#999;padding:60px 20px;}
+    footer {background:#1b5e20;color:#fff;text-align:center;padding:15px;margin-top:50px;}
+    /* Floating decorative leaves */
+    .float-leaf {position:fixed;pointer-events:none;opacity:0.15;z-index:0;font-size:3rem;}
+    @keyframes float {0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-30px) rotate(10deg);}}
+    .float-leaf {animation:float 6s ease-in-out infinite;}
+    .float-leaf:nth-child(1) {top:15%;left:5%;animation-delay:0s;}
+    .float-leaf:nth-child(2) {top:25%;right:10%;animation-delay:1s;font-size:2.5rem;}
+    .float-leaf:nth-child(3) {bottom:20%;left:10%;animation-delay:2s;}
+    .float-leaf:nth-child(4) {bottom:10%;right:5%;animation-delay:1.5s;font-size:2rem;}
+  </style>
+</head>
+<body>
+  <!-- Floating decorative leaves -->
+  <div class="float-leaf">🍃</div>
+  <div class="float-leaf">🌿</div>
+  <div class="float-leaf">🌱</div>
+  <div class="float-leaf">🌳</div>
+  <header>
+    <div style="flex:1;">
+      <h1>🏛️ Government Departments & Officials</h1>
+      <p style="color:#e0f2f1;font-size:0.9rem;margin-top:5px;">Environmental authorities and public service divisions</p>
+      <div style="display:flex;justify-content:center;gap:20px;margin-top:10px;flex-wrap:wrap;">
+        <a href="{% url 'home' %}" style="color:#e0f2f1;text-decoration:none;font-weight:600;">← Home</a>
+        <a href="{% url 'volunteer_list' %}" style="color:#e0f2f1;text-decoration:none;font-weight:600;">Volunteers</a>
+        <a href="{% url 'government_list' %}" style="color:#e0f2f1;text-decoration:none;font-weight:600;">Government</a>
+        <a href="{% url 'pollution_reports_list' %}" style="color:#e0f2f1;text-decoration:none;font-weight:600;">Hotspots</a>
+      </div>
+    </div>
+    <div class="header-logo-container">
+      <div class="divya-logo" title="Divya and Habeeba-EcoTrack">
+        <div class="d-logo" style="background-image:url({% static 'images/ecotrack-symbol.svg' %});background-size:cover;background-position:center;background-repeat:no-repeat;" aria-hidden="true"></div>
+        <div class="logo-text" style="color:#1565c0;">
+          <span class="divya">Divya and Habeeba</span>
+          <span class="tagline" style="color:#42a5f5;">By Divya SN and Umme Habeeba</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <h2 class="section-title">�️ Interactive Map - Report Issues & Contact Government</h2>
+    <p class="section-subtitle">Search officials by name, office, or jurisdiction, or filter by department. Results update instantly.</p>
+
+    <div class="live-filters" role="search" aria-label="Filter government officials">
+      <div>
+        <label for="officialSearch">Search officials</label>
+        <input id="officialSearch" type="search" placeholder="Name, position, office, jurisdiction..." autocomplete="off">
+      </div>
+      <div>
+        <label for="officialDepartmentFilter">Department</label>
+        <select id="officialDepartmentFilter">
+          <option value="">All departments</option>
+          {% for value, label in official_departments %}
+            <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="clear-filters" id="clearOfficialFilters" type="button">Clear filters</button>
+      <div class="filter-summary" id="officialFilterSummary" aria-live="polite"></div>
+    </div>
+
+    <div id="map" style="height:450px;border-radius:12px;margin-bottom:30px;box-shadow:0 6px 20px rgba(0,0,0,0.1);position:relative;"></div>
+
+    <!-- Interactive map instructions -->
+    <div style="background:#e3f2fd;border:1px solid #90caf9;border-radius:10px;padding:16px;margin-bottom:24px;text-align:center;">
+      <h3 style="color:#1565c0;margin-bottom:8px;">🗺️ Interactive Map - Report Issues Anywhere</h3>
+      <p style="color:#666;margin:0;">Click anywhere on the map to report pollution or environmental issues. Markers show government officials and major cities.</p>
+    </div>
+
+    <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px;">
+      <div class="stat-card" style="background:#ffffff;border-radius:10px;padding:12px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+        <div style="font-size:1.7rem;color:#1565c0;font-weight:700;">{{ total_officials }}</div>
+        <div style="color:#555;font-weight:600;">Officials listed</div>
+      </div>
+      <div class="stat-card" style="background:#ffffff;border-radius:10px;padding:12px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+        <div style="font-size:1.7rem;color:#1565c0;font-weight:700;">{{ total_departments }}</div>
+        <div style="color:#555;font-weight:600;">Departments</div>
+      </div>
+      <div class="stat-card" style="background:#ffffff;border-radius:10px;padding:12px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+        <div style="font-size:1.7rem;color:#1565c0;font-weight:700;">{{ total_jurisdictions }}</div>
+        <div style="color:#555;font-weight:600;">Jurisdictions</div>
+      </div>
+    </div>
+
+    {% if officials %}
+      <div class="officials-grid">
+        {% for official in officials %}
+          <div class="official-card" data-filter-card data-official-id="{{ official.id }}" data-department="{{ official.department }}" data-search-text="{{ official.name }} {{ official.position }} {{ official.get_department_display }} {{ official.office_location }} {{ official.jurisdiction_area }} {{ official.email }} {{ official.phone }} {{ official.description }}">
+            <div class="official-header">
+              <div class="official-avatar">
+                {% if official.profile_image %}
+                  <img src="{{ official.profile_image.url }}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="{{ official.name }}">
+                {% else %}
+                  🏛️
+                {% endif %}
+              </div>
+              <div class="official-info">
+                <h3>{{ official.name }}</h3>
+                <div class="official-position">{{ official.position }}</div>
+              </div>
+            </div>
+
+            <div class="official-department">
+              📋 {{ official.get_department_display }}
+            </div>
+
+            <div class="official-contact">
+              {% if official.email %}
+                <div class="contact-item">
+                  <strong>📧 Email:</strong>
+                  <a href="mailto:{{ official.email }}" style="color:#1565c0;text-decoration:none;">{{ official.email }}</a>
+                </div>
+              {% endif %}
+              {% if official.phone %}
+                <div class="contact-item">
+                  <strong>📞 Helpline:</strong>
+                  <a href="tel:{{ official.phone }}" style="color:#1565c0;text-decoration:none;font-weight:700;">{{ official.phone }}</a>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="official-location">
+              🏢 <strong>Office:</strong> {{ official.office_location }}
+            </div>
+            {% if official.latitude and official.longitude %}
+              <div class="official-location" style="margin-top:4px;font-size:0.85rem;">
+                📍 <a href="https://www.google.com/maps/search/?api=1&query={{ official.latitude }},{{ official.longitude }}" target="_blank" style="color:#1565c0;text-decoration:underline;">Open in Google Maps</a>
+              </div>
+            {% endif %}
+
+            {% if official.jurisdiction_area %}
+              <div class="official-jurisdiction">
+                🗺️ <strong>Jurisdiction:</strong> {{ official.jurisdiction_area }}
+              </div>
+            {% endif %}
+
+            {% if official.description %}
+              <div class="official-description">
+                {{ official.description }}
+              </div>
+            {% endif %}
+
+            <a href="{% url 'government_detail' official.id %}" class="btn" style="margin-top:15px;">
+              👁️ View Full Details
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p style="font-size:1.2rem;">📭 No government officials registered yet.</p>
+      </div>
+    {% endif %}
+
+    {% if bangalore_officials %}
+      <div style="margin-top: 35px;">
+        <h3 style="color:#1565c0;font-size:1.6rem;margin-bottom:14px;text-align:center;">🏙️ Bangalore Government Officials</h3>
+        <div class="officials-grid">
+          {% for official in bangalore_officials %}
+            <div class="official-card" data-featured-official data-filter-card data-official-id="{{ official.id }}" data-department="{{ official.department }}" data-search-text="{{ official.name }} {{ official.position }} {{ official.get_department_display }} {{ official.office_location }} {{ official.jurisdiction_area }} {{ official.email }} {{ official.phone }} {{ official.description }}" style="border-top-color:#8e24aa;">
+              <div class="official-header">
+                <div class="official-avatar">🏙️</div>
+                <div class="official-info">
+                  <h3>{{ official.name }}</h3>
+                  <div class="official-position">{{ official.position }}</div>
+                </div>
+              </div>
+              <div class="official-department">📋 {{ official.get_department_display }}</div>
+              <div class="official-contact">
+                {% if official.email %}
+                  <div class="contact-item"><strong>📧</strong>{{ official.email }}</div>
+                {% endif %}
+                {% if official.phone %}
+                  <div class="contact-item"><strong>📞</strong>{{ official.phone }}</div>
+                {% endif %}
+              </div>
+              <a href="{% url 'government_detail' official.id %}" class="btn" style="background:#8e24aa;">View Details</a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <div class="empty-state" id="noOfficialMatches" hidden>
+      <p style="font-size:1.2rem;">🔎 No officials match these filters. Try another search or clear the filters.</p>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>© 2025 Green City | In partnership with government bodies 🌍 | </p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Initialize map
+    var map = L.map('map').setView([20.5937, 78.9629], 5);
+    var tileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles © Esri',
+      maxZoom: 19
+    }).addTo(map);
+
+    var tileErrors = 0;
+    tileLayer.on('tileerror', function() {
+      tileErrors++;
+      if (tileErrors < 4) return;
+      var mapElement = document.getElementById('map');
+      if (!document.getElementById('mapTileFallback')) {
+        var fallback = document.createElement('div');
+        fallback.id = 'mapTileFallback';
+        fallback.style.cssText = 'position:absolute;z-index:500;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.96);color:#4a5568;padding:8px 10px;border-radius:6px;text-align:center;font-size:.85rem';
+        fallback.textContent = 'Map tiles are blocked by this network. You can still use the markers or click the map to report a location.';
+        mapElement.appendChild(fallback);
+      }
+    });
+
+    // Add major cities and pollution hotspots for wider coverage
+    var majorCities = [
+      {name: 'Mumbai', lat: 19.0760, lng: 72.8777, type: 'city'},
+      {name: 'Delhi', lat: 28.7041, lng: 77.1025, type: 'city'},
+      {name: 'Bangalore', lat: 12.9716, lng: 77.5946, type: 'city'},
+      {name: 'Chennai', lat: 13.0827, lng: 80.2707, type: 'city'},
+      {name: 'Kolkata', lat: 22.5726, lng: 88.3639, type: 'city'},
+      {name: 'Hyderabad', lat: 17.3850, lng: 78.4867, type: 'city'},
+      {name: 'Pune', lat: 18.5204, lng: 73.8567, type: 'city'},
+      {name: 'Ahmedabad', lat: 23.0225, lng: 72.5714, type: 'city'},
+      {name: 'Jaipur', lat: 26.9124, lng: 75.7873, type: 'city'},
+      {name: 'Surat', lat: 21.1702, lng: 72.8311, type: 'city'},
+      {name: 'Kanpur', lat: 26.4499, lng: 80.3319, type: 'city'},
+      {name: 'Nagpur', lat: 21.1458, lng: 79.0882, type: 'city'},
+      {name: 'Indore', lat: 22.7196, lng: 75.8577, type: 'city'},
+      {name: 'Thane', lat: 19.2183, lng: 72.9781, type: 'city'},
+      {name: 'Bhopal', lat: 23.2599, lng: 77.4126, type: 'city'},
+      {name: 'Visakhapatnam', lat: 17.6868, lng: 83.2185, type: 'city'},
+      {name: 'Pimpri-Chinchwad', lat: 18.6279, lng: 73.8000, type: 'city'},
+      {name: 'Patna', lat: 25.5941, lng: 85.1376, type: 'city'},
+      {name: 'Vadodara', lat: 22.3072, lng: 73.1812, type: 'city'},
+      {name: 'Ghaziabad', lat: 28.6692, lng: 77.4538, type: 'city'}
+    ];
+
+    // Add city markers
+    majorCities.forEach(function(city) {
+      L.marker([city.lat, city.lng], {
+        icon: L.divIcon({
+          className: 'city-marker',
+          html: '🏙️',
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        })
+      }).bindPopup(
+        '<div style="font-weight:bold;color:#1565c0;text-align:center;">' + city.name + '</div>' +
+        '<div style="text-align:center;margin-top:8px;">' +
+        '<a href="{% url "report_pollution" %}" style="background:#2e7d32;color:#fff;padding:8px 16px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block;">Report Issue Here</a>' +
+        '</div>'
+      ).addTo(map);
+    });
+
+    // Add official markers
+    var officialMarkers = Object.create(null);
+    {% for official in officials %}
+      {% if official.latitude and official.longitude %}
+        var officialMarker = L.circleMarker([{{ official.latitude }}, {{ official.longitude }}], {
+          radius: 12,
+          fillColor: '#42a5f5',
+          color: '#1565c0',
+          weight: 3,
+          opacity: 1,
+          fillOpacity: 0.9
+        }).bindPopup(
+          '<div style="font-weight:bold;color:#1565c0;text-align:center;font-size:1.1em;">{{ official.name }}</div>' +
+          '<div style="color:#666;text-align:center;margin:5px 0;">{{ official.position }}</div>' +
+          '<div style="color:#1976d2;margin:5px 0;text-align:center;">📋 {{ official.get_department_display }}</div>' +
+          '<div style="text-align:center;margin-top:10px;">' +
+          '<a href="{% url "government_detail" official.id %}" style="background:#1565c0;color:#fff;padding:6px 12px;border-radius:4px;text-decoration:none;font-weight:600;margin-right:5px;">View Details</a>' +
+          '<a href="tel:{{ official.phone }}" style="background:#2e7d32;color:#fff;padding:6px 12px;border-radius:4px;text-decoration:none;font-weight:600;">Call</a>' +
+          '</div>'
+        ).addTo(map);
+        officialMarkers['{{ official.id }}'] = officialMarker;
+      {% endif %}
+    {% endfor %}
+
+    // Add click-to-report functionality
+    var reportMarker = null;
+
+    map.on('click', function(e) {
+      // Remove existing report marker
+      if (reportMarker) {
+        map.removeLayer(reportMarker);
+      }
+
+      // Add new marker at clicked location
+      reportMarker = L.marker(e.latlng, {
+        icon: L.divIcon({
+          className: 'report-marker',
+          html: '🚨',
+          iconSize: [40, 40],
+          iconAnchor: [20, 20]
+        })
+      }).bindPopup(
+        '<div style="font-weight:bold;color:#d32f2f;text-align:center;font-size:1.1em;">Report Issue Here</div>' +
+        '<div style="color:#666;text-align:center;margin:8px 0;">📍 ' + e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4) + '</div>' +
+        '<div style="text-align:center;margin-top:10px;">' +
+        '<a href="{% url "report_pollution" %}?lat=' + e.latlng.lat.toFixed(6) + '&lng=' + e.latlng.lng.toFixed(6) + '" style="background:#d32f2f;color:#fff;padding:8px 16px;border-radius:6px;text-decoration:none;font-weight:600;display:inline-block;">Report Pollution Issue</a>' +
+        '</div>'
+      ).addTo(map);
+
+      // Open popup immediately
+      reportMarker.openPopup();
+    });
+
+    (function() {
+      var searchInput = document.getElementById('officialSearch');
+      var departmentFilter = document.getElementById('officialDepartmentFilter');
+      var clearButton = document.getElementById('clearOfficialFilters');
+      var summary = document.getElementById('officialFilterSummary');
+      var emptyState = document.getElementById('noOfficialMatches');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('[data-filter-card]'));
+      var totalIds = Object.create(null);
+      cards.forEach(function(card) { totalIds[card.dataset.officialId] = true; });
+      var totalCount = Object.keys(totalIds).length;
+
+      function applyOfficialFilters() {
+        var query = searchInput.value.trim().toLocaleLowerCase();
+        var selectedDepartment = departmentFilter.value;
+        var visibleIds = Object.create(null);
+        var activeFilters = Boolean(query || selectedDepartment);
+
+        cards.forEach(function(card) {
+          var matches = (!query || card.dataset.searchText.toLocaleLowerCase().indexOf(query) !== -1) &&
+            (!selectedDepartment || card.dataset.department === selectedDepartment);
+          card.hidden = !matches;
+          if (matches) visibleIds[card.dataset.officialId] = true;
+        });
+
+        var visibleCount = Object.keys(visibleIds).length;
+        document.querySelectorAll('[data-featured-official]').forEach(function(card) {
+          card.hidden = activeFilters;
+        });
+        Object.keys(officialMarkers).forEach(function(id) {
+          var shouldShow = !activeFilters || Boolean(visibleIds[id]);
+          if (shouldShow && !map.hasLayer(officialMarkers[id])) officialMarkers[id].addTo(map);
+          if (!shouldShow && map.hasLayer(officialMarkers[id])) map.removeLayer(officialMarkers[id]);
+        });
+
+        summary.textContent = 'Showing ' + visibleCount + ' of ' + totalCount + ' officials';
+        emptyState.hidden = totalCount === 0 || visibleCount > 0;
+      }
+
+      searchInput.addEventListener('input', applyOfficialFilters);
+      departmentFilter.addEventListener('change', applyOfficialFilters);
+      clearButton.addEventListener('click', function() {
+        searchInput.value = '';
+        departmentFilter.value = '';
+        applyOfficialFilters();
+        searchInput.focus();
+      });
+      applyOfficialFilters();
+    })();
+
+    // Add custom CSS for markers
+    var style = document.createElement('style');
+    style.textContent = `
+      .city-marker {
+        font-size: 24px !important;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+      }
+      .report-marker {
+        font-size: 32px !important;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+{% include "_report_cta.html" %}
+</body>
+</html>

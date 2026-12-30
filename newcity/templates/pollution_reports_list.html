@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Pollution Reports | Green City</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/logo.css' %}?v=2" rel="stylesheet" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+    body{background:transparent !important;color:#e8e8ff;min-height:100vh;padding:20px;position:relative;overflow-x:hidden}
+    
+    /* Floating animated leaves */
+    .floating-leaf{position:fixed;opacity:0.06;pointer-events:none;z-index:0;animation:floatLeaves 8s ease-in-out infinite}
+    .leaf1{top:10%;left:5%;width:120px}
+    .leaf2{top:30%;right:8%;width:100px;animation-delay:1s}
+    .leaf3{bottom:20%;left:10%;width:140px;animation-delay:2s}
+    .leaf4{bottom:10%;right:5%;width:110px;animation-delay:1.5s}
+    @keyframes floatLeaves{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-25px) rotate(15deg)}}
+    
+    header{background:#2e7d32;color:#fff;padding:20px;position:sticky;top:0;z-index:100;border-radius:8px;margin-bottom:20px;animation:slideDown 0.8s ease;display:flex;align-items:center;justify-content:space-between;gap:15px}
+    @keyframes slideDown{from{transform:translateY(-40px);opacity:0}to{transform:translateY(0);opacity:1}}
+    header h1{font-size:1.8rem;animation:glow 2s ease-in-out infinite;flex:1;margin:0;text-align:center}
+    @keyframes glow{0%,100%{text-shadow:0 0 10px rgba(255,255,255,0.5)}50%{text-shadow:0 0 20px rgba(255,255,255,0.8)}}
+    .nav-links{margin:0;display:flex;gap:12px;flex:1}
+    .nav-links a{color:#c8e6c9;text-decoration:none;font-weight:600;margin:0;transition:0.3s;font-size:0.9rem}
+    .nav-links a:hover{color:#fff;text-decoration:underline;transform:translateY(-2px)}
+    
+    .container{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+    
+    .hero-text{text-align:center;color:#2e7d32;margin-bottom:30px}
+    .hero-text h2{font-size:2rem;animation:slideUp 0.8s ease}
+    .hero-text p{animation:slideUp 0.9s ease}
+    @keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+    
+    .filters{background:rgba(255,255,255,0.96);padding:20px;border-radius:12px;margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;animation:fadeIn 0.8s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    
+    .filters label{font-weight:600;color:#2e7d32}
+    .filters select{padding:8px 12px;border:2px solid #81c784;border-radius:8px;outline:none;transition:0.3s}
+    .filters select:focus{border-color:#2e7d32;box-shadow:0 0 8px rgba(46,125,50,0.2)}
+    .filters a{background:#66bb6a;color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600;transition:0.3s}
+    .filters a:hover{background:#2e7d32;transform:translateY(-2px)}
+    
+    .reports-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+    
+    .report-card{background:rgba(255,255,255,0.96);padding:20px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1);border-left:4px solid #81c784;animation:slideUp 0.5s ease;transition:0.3s;position:relative;overflow:hidden}
+    .report-card:hover{transform:translateY(-8px);box-shadow:0 8px 24px rgba(0,0,0,0.15)}
+    
+    /* Animated background pulse on cards */
+    .report-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);animation:shimmerCard 3s infinite}
+    @keyframes shimmerCard{0%{left:-100%}100%{left:100%}}
+    
+    .report-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:relative;z-index:1}
+    .report-type{font-weight:700;color:#2e7d32;font-size:1.1rem}
+    .severity-badge{padding:4px 10px;border-radius:12px;font-size:0.85rem;font-weight:600;animation:pulse-badge 2s ease-in-out infinite}
+    @keyframes pulse-badge{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    .severity-critical{background:#ffebee;color:#b00020}
+    .severity-high{background:#ffe0b2;color:#e65100}
+    .severity-medium{background:#fff9c4;color:#f57f17}
+    .severity-low{background:#c8e6c9;color:#1b5e20}
+    
+    .report-meta{color:#666;font-size:0.95rem;margin-bottom:10px;position:relative;z-index:1}
+    .report-description{color:#333;line-height:1.5;margin-bottom:12px;position:relative;z-index:1}
+    
+    .report-image{width:100%;height:200px;object-fit:cover;border-radius:8px;margin-bottom:12px}
+    
+    .no-reports{text-align:center;color:#666;padding:40px;background:rgba(255,255,255,0.96);border-radius:12px;animation:fadeIn 0.8s ease}
+    .no-reports p{font-size:1.1rem}
+    .no-reports a{display:inline-block;margin-top:12px;background:#66bb6a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600;transition:0.3s}
+    .no-reports a:hover{background:#2e7d32;transform:translateY(-2px)}
+    /* Floating decorative leaves */
+    .float-leaf {position:fixed;pointer-events:none;opacity:0.15;z-index:0;font-size:3rem;}
+    @keyframes float {0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-30px) rotate(10deg);}}
+    .float-leaf {animation:float 6s ease-in-out infinite;}
+    .float-leaf:nth-child(1) {top:15%;left:5%;animation-delay:0s;}
+    .float-leaf:nth-child(2) {top:25%;right:10%;animation-delay:1s;font-size:2.5rem;}
+    .float-leaf:nth-child(3) {bottom:20%;left:10%;animation-delay:2s;}
+    .float-leaf:nth-child(4) {bottom:10%;right:5%;animation-delay:1.5s;font-size:2rem;}
+  </style>
+</head>
+<body>
+  <!-- Floating decorative leaves -->
+  <div class="float-leaf">🍃</div>
+  <div class="float-leaf">🌿</div>
+  <div class="float-leaf">🌱</div>
+  <div class="float-leaf">🌳</div>
+  <!-- Floating animated leaves (local SVGs) -->
+  <img class="floating-leaf leaf1" src="{% static 'images/leaf1.svg' %}" alt="">
+  <img class="floating-leaf leaf2" src="{% static 'images/plant2.svg' %}" alt="">
+  <img class="floating-leaf leaf3" src="{% static 'images/plant1.svg' %}" alt="">
+  <img class="floating-leaf leaf4" src="{% static 'images/leaf1.svg' %}" alt="">
+
+  <header>
+    <h1>📊 All Pollution Reports</h1>
+    <nav class="nav-links">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'report_pollution' %}">Report</a>
+      <a href="{% url 'pollution_reports_list' %}">Hotspots</a>
+      <a href="{% url 'volunteer_list' %}">Volunteers</a>
+      <a href="{% url 'government_list' %}">Government</a>
+      <a href="{% url 'awareness' %}">Awareness</a>
+      <a href="{% url 'about' %}">About</a>
+      <a href="{% url 'register' %}">Register</a>
+      <a href="{% url 'login' %}">Login</a>
+    </nav>
+    <div class="header-logo-container">
+      <div class="divya-logo">
+        <div class="d-logo" style="background-image:url({% static 'images/ecotrack-symbol.svg' %});background-size:cover;background-position:center;background-repeat:no-repeat;" aria-hidden="true"></div>
+        <div class="logo-text">
+          <div class="divya">Divya SN</div>
+          <span class="tagline">Green-City</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero-text">
+      <h2>Community Pollution Reports 🌍</h2>
+      <p>View reports from your community and help make our city cleaner.</p>
+    </div>
+
+    <div class="filters">
+      <label for="type-filter">Filter by Type:</label>
+      <select id="type-filter" onchange="filterReports(this.value)">
+        <option value="">-- All Types --</option>
+        {% for value, label in pollution_types %}
+          <option value="{{ value }}" {% if value == selected_type %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {% if reports %}
+      <div class="reports-grid">
+        {% for report in reports %}
+          <div class="report-card">
+            <div class="report-header">
+              <span class="report-type">{{ report.get_pollution_type_display }}</span>
+              <span class="severity-badge severity-{{ report.severity }}">{{ report.get_severity_display }}</span>
+            </div>
+            
+            <div class="report-meta">
+              📍 {{ report.location }} <br>
+              📅 {{ report.date_reported|date:"M d, Y H:i" }}
+            </div>
+            
+            {% if report.image %}
+              <img src="{{ report.image.url }}" alt="Report image" class="report-image">
+            {% endif %}
+            
+            <div class="report-description">
+              {{ report.description|truncatewords:30 }}
+            </div>
+            
+            {% if report.is_verified %}
+              <div style="background:#c8e6c9;padding:8px;border-radius:6px;color:#1b5e20;font-weight:600;text-align:center;margin-bottom:12px">
+                ✅ Verified Report
+              </div>
+            {% endif %}
+            
+            <a href="{% url 'submit_cleanup' report.id %}" style="display:inline-block;background:#4caf50;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600;transition:0.3s;width:100%;text-align:center" onmouseover="this.style.background='#2e7d32';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#4caf50';this.style.transform='translateY(0)'">
+              📸 Submit Cleanup
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="no-reports">
+        <p>📭 No reports found. Be the first to report an issue!</p>
+        <a href="{% url 'report_pollution' %}" style="display:inline-block;margin-top:12px;background:#66bb6a;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600">Submit Report</a>
+      </div>
+    {% endif %}
+    {% include '_info_panel.html' %}
+  </div>
+
+  <script>
+    function filterReports(type) {
+      window.location.href = `?type=${type}`;
+    }
+  </script>
+
+{% include "_report_cta.html" %}
+</body>
+</html>

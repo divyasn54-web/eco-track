@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Pollution | Green City</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/logo.css' %}?v=2" rel="stylesheet" />
+  <!-- Leaflet for interactive maps (OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+    body{background:transparent !important;color:#e8e8ff;min-height:100vh;padding:20px}
+    header{background:#2e7d32;color:#fff;text-align:center;padding:20px;position:sticky;top:0;z-index:100;border-radius:8px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+    header h1{font-size:1.8rem;animation:slideDown 0.8s ease;flex:1;margin:0;text-align:center}
+    @keyframes slideDown{from{transform:translateY(-30px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .nav-links{margin:0;display:flex;gap:12px;flex:1}
+    .nav-links a{color:#c8e6c9;text-decoration:none;font-weight:600;margin:0;transition:0.3s;font-size:0.9rem}
+    .nav-links a:hover{color:#fff;text-decoration:underline}
+    
+    .container{max-width:900px;margin:0 auto}
+    .hero-text{text-align:center;color:#2e7d32;margin-bottom:30px}
+    .hero-text h2{font-size:2rem;margin-bottom:10px}
+    .hero-text p{font-size:1.05rem}
+    
+    .form-wrap{background:rgba(255,255,255,0.96);padding:40px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.1);animation:fadeIn 0.8s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    
+    .form-group{margin-bottom:20px}
+    label{display:block;font-weight:600;color:#2e7d32;margin-bottom:8px}
+    input[type="text"],input[type="email"],input[type="number"],input[type="file"],select,textarea{
+      width:100%;padding:12px;border:2px solid #81c784;border-radius:8px;font-size:1rem;font-family:'Poppins',sans-serif;outline:none;transition:0.3s
+    }
+    input:focus,select:focus,textarea:focus{border-color:#2e7d32;box-shadow:0 0 8px rgba(46,125,50,0.2)}
+    textarea{resize:vertical;min-height:120px}
+    
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    @media (max-width:600px){.form-row{grid-template-columns:1fr}}
+    
+    button{background:#2e7d32;color:#fff;padding:14px 28px;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:1.05rem;transition:0.3s;margin-top:10px}
+    button:hover{background:#1b5e20;transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,0.2)}
+    
+    .success{background:#c8e6c9;color:#1b5e20;padding:16px;border-radius:8px;margin-bottom:20px;border-left:4px solid #66bb6a;animation:slideIn 0.5s ease}
+    .error{background:#ffebee;color:#b00020;padding:16px;border-radius:8px;margin-bottom:20px;border-left:4px solid #f44336;animation:slideIn 0.5s ease}
+    @keyframes slideIn{from{transform:translateX(-20px);opacity:0}to{transform:translateX(0);opacity:1}}
+  .slogans-strip {background:#388e3c;color:#fff;overflow:hidden;white-space:nowrap;padding:10px 0;font-weight:600;margin-bottom:12px}
+  .scrolling-slogans {display:inline-block;padding-left:100%;animation:scrollText 20s linear infinite}
+  @keyframes scrollText {0%{transform:translateX(0);}100%{transform:translateX(-100%)}}
+    
+    .icon-row{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+    .icon-box{text-align:center;flex:1;min-width:80px}
+  .icon-box img{width:60px;height:60px;object-fit:contain;animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  /* Floating background plants */
+  .floating-bg-plant{position:fixed;opacity:0.12;pointer-events:none;z-index:0;animation:floatPlants 8s ease-in-out infinite}
+  .plant1{top:8%;left:4%;width:140px}
+  .plant2{top:22%;right:6%;width:120px;animation-delay:1s}
+  .plant3{bottom:18%;left:6%;width:160px;animation-delay:2s}
+  .plant4{bottom:6%;right:4%;width:130px;animation-delay:1.5s}
+  @keyframes floatPlants{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-24px) rotate(8deg)}}
+    .icon-box p{font-size:0.9rem;color:#666;margin-top:8px;font-weight:600}
+    
+    .recent-reports{margin-top:40px;background:rgba(255,255,255,0.9);padding:30px;border-radius:12px}
+    .recent-reports h3{color:#2e7d32;margin-bottom:20px;font-size:1.4rem}
+    .report-item{background:#f1f8e9;padding:16px;border-radius:8px;margin-bottom:12px;border-left:4px solid #81c784}
+    .report-item strong{color:#2e7d32}
+    .report-item .badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:0.85rem;margin-left:8px;font-weight:600}
+    .badge-air{background:#e1f5fe;color:#01579b}
+    .badge-water{background:#e0f2f1;color:#00897b}
+    .badge-plastic{background:#f3e5f5;color:#4a148c}
+    .badge-soil{background:#fff3e0;color:#e65100}
+    .badge-noise{background:#fce4ec;color:#880e4f}
+    .badge-critical{background:#ffebee;color:#b00020}
+    .badge-high{background:#ffe0b2}
+    .badge-medium{background:#fff9c4}
+    .badge-low{background:#c8e6c9}
+    /* allow disabling decorative visuals */
+    body.no-decor .floating-bg-plant, body.no-decor .icon-row img, body.no-decor .slogans-strip { display: none !important; }
+    /* Floating decorative leaves */
+    .float-leaf {position:fixed;pointer-events:none;opacity:0.15;z-index:0;font-size:3rem;}
+    @keyframes float {0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-30px) rotate(10deg);}}
+    .float-leaf {animation:float 6s ease-in-out infinite;}
+    .float-leaf:nth-child(1) {top:15%;left:5%;animation-delay:0s;}
+    .float-leaf:nth-child(2) {top:25%;right:10%;animation-delay:1s;font-size:2.5rem;}
+    .float-leaf:nth-child(3) {bottom:20%;left:10%;animation-delay:2s;}
+    .float-leaf:nth-child(4) {bottom:10%;right:5%;animation-delay:1.5s;font-size:2rem;}
+  </style>
+</head>
+<body>
+  <!-- Floating decorative leaves -->
+  <div class="float-leaf">🍃</div>
+  <div class="float-leaf">🌿</div>
+  <div class="float-leaf">🌱</div>
+  <div class="float-leaf">🌳</div>
+  <!-- Floating background plants (local bright SVGs) -->
+  <img class="floating-bg-plant plant1" src="{% static 'images/plant1.svg' %}" alt="">
+  <img class="floating-bg-plant plant2" src="{% static 'images/leaf1.svg' %}" alt="">
+  <img class="floating-bg-plant plant3" src="{% static 'images/plant2.svg' %}" alt="">
+  <img class="floating-bg-plant plant4" src="{% static 'images/leaf1.svg' %}" alt="">
+
+  <header>
+    <h1>🌍 Report Pollution</h1>
+    <nav class="nav-links">
+      <a href="{% url 'home' %}">← Home</a>
+      <a href="{% url 'pollution_reports_list' %}">View All Reports</a>
+      <a href="{% url 'about' %}">About</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      <a href="{% url 'register' %}">Register</a>
+      <a href="{% url 'login' %}">Login</a>
+    </nav>
+    <div class="header-logo-container">
+      <div class="divya-logo">
+        <div class="d-logo" style="background-image:url({% static 'images/ecotrack-symbol.svg' %});background-size:cover;background-position:center;background-repeat:no-repeat;" aria-hidden="true"></div>
+        <div class="logo-text">
+          <div class="divya">Divya SN</div>
+          <span class="tagline">Green-City</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scrolling slogans -->
+  <div class="slogans-strip">
+    <div class="scrolling-slogans">
+      🌱 Together for Cleaner Air | 💧 Protect Our Water | 🌳 Green City, Clean City | ♻️ Report Now, Act Now | 🌍 Your Report Matters
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="hero-text">
+      <h2>Report Pollution 🌱</h2>
+    </div>
+
+    {% if message %}
+      <div class="success">✅ {{ message }}</div>
+    {% endif %}
+    {% if error %}
+      <div class="error">❌ {{ error }}</div>
+    {% endif %}
+
+    <div class="form-wrap">
+      <div class="form-content">
+        <form id="report-form" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          
+          <!-- Section 1: Image Upload (Mandatory & Prominent) -->
+          <div class="form-group" style="background:#fcfdfd;padding:16px;border-radius:10px;border-left:5px solid #ffd54f;margin-bottom:25px">
+            <label for="image" style="font-size:1.1rem;color:#d32f2f">📸 Upload Image * (Required)</label>
+            <small style="display:block;color:#666;margin-bottom:10px">Only pollution/waste-related images (e.g., littered areas, dumped waste, polluted water, smoke). Random or unrelated images will be rejected.</small>
+            <input type="file" id="image" name="image" accept="image/*" required onchange="validateImageType(event)">
+            <div id="imageError" style="color:#d32f2f;font-weight:600;margin-top:8px;display:none"></div>
+          </div>
+
+          <!-- Section 2: Location (Mandatory & Prominent) -->
+          <div class="form-group" style="background:#e9ebf1;padding:16px;border-radius:10px;border-left:5px solid #4285F4;margin-bottom:25px">
+            <label for="location" style="font-size:1.1rem;color:#01579b">📍 Location * (Click map or enter address)</label>
+            <input type="text" id="location" name="location" placeholder="e.g., 123 Main St, City Name" required value="{{ initial_location|default:'' }}">
+            <!-- Hidden latitude/longitude fields filled by the map -->
+            <input type="hidden" id="latitude" name="latitude" value="{{ initial_lat|default:'' }}">
+            <input type="hidden" id="longitude" name="longitude" value="{{ initial_lng|default:'' }}">
+            <div id="map" style="height:350px;margin-top:12px;border-radius:8px;overflow:hidden;border:2px solid #4285F4">Map loading…</div>
+            <div style="margin-top:12px;text-align:right">
+              <a id="openInGoogleMaps" href="#" target="_blank" style="display:none;background:#4285F4;color:#f4f5ef;padding:10px 15px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.95rem">🗺️ View in Google Maps</a>
+            </div>
+          </div>
+
+          <!-- Section 3: Report Details -->
+          <h3 style="color:#2e7d32;margin-bottom:15px">📋 Report Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pollution_type">🏭 Pollution Type *</label>
+              <select id="pollution_type" name="pollution_type" required>
+                <option value="">-- Select Type --</option>
+                {% for value, label in pollution_types %}
+                  <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="severity">⚠️ Severity Level</label>
+              <select id="severity" name="severity">
+                {% for value, label in severity_levels %}
+                  <option value="{{ value }}" {% if value == 'medium' %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">📝 Description *</label>
+            <textarea id="description" name="description" placeholder="Describe the pollution issue in detail (minimum 10 characters)..." required></textarea>
+            <small style="color:#999">Minimum 10 characters required</small>
+          </div>
+
+        <button type="submit">🚀 Submit Report</button>
+      </form>
+      </div>
+    </div>
+
+    {% if recent_reports %}
+      <div class="recent-reports">
+        <h3>📊 Recent Reports</h3>
+        {% for report in recent_reports %}
+          <div class="report-item">
+            <div>
+              <strong>{{ report.get_pollution_type_display }}</strong>
+            
+              <span class="badge badge-{{ report.pollution_type }}">{{ report.get_pollution_type_display }}</span>
+              <span class="badge badge-{{ report.severity }}">{{ report.get_severity_display }} Severity</span>
+            </div>
+            <div style="margin-top:8px;color:#555;font-size:0.95rem">
+              📍 {{ report.location }} | 📅 {{ report.date_reported|date:"M d, Y" }}
+            </div>
+            <div style="margin-top:8px;color:#333">{{ report.description|truncatewords:20 }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Client-side image type validation (only images)
+    function validateImageType(event){
+      var file = event.target.files[0];
+      var errorDiv = document.getElementById('imageError');
+      if(!file){ errorDiv.style.display='none'; return; }
+      var validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+      if(validTypes.indexOf(file.type) === -1){
+        errorDiv.innerText = 'Invalid file type. Only JPG, PNG, GIF, or WebP images allowed.';
+        errorDiv.style.display = 'block';
+        event.target.value = '';
+      } else if(file.size > 5242880){ // 5MB
+        errorDiv.innerText = 'File too large. Max size: 5MB.';
+        errorDiv.style.display = 'block';
+        event.target.value = '';
+      } else {
+        errorDiv.style.display = 'none';
+      }
+    }
+
+    // Initialize Leaflet map for selecting location
+    (function(){
+      try {
+        var map = L.map('map').setView([20.5937,78.9629], 5); // default center (India)
+        var tileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        }).addTo(map);
+
+        var tileErrors = 0;
+        tileLayer.on('tileerror', function(){
+          tileErrors++;
+          if(tileErrors >= 4){
+            var mapElement = document.getElementById('map');
+            var fallback = document.getElementById('mapTileFallback');
+            if(!fallback){
+              fallback = document.createElement('div');
+              fallback.id = 'mapTileFallback';
+              fallback.style.cssText = 'position:absolute;z-index:500;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.96);color:#4a5568;padding:8px 10px;border-radius:6px;text-align:center;font-size:.85rem';
+              fallback.textContent = 'Map tiles are blocked by this network. You can still enter or click coordinates, then open the location in Google Maps.';
+              mapElement.style.position = 'relative';
+              mapElement.appendChild(fallback);
+            }
+          }
+        });
+
+        var marker = null;
+
+        function setMarker(latlng){
+          if(marker){ marker.setLatLng(latlng); }
+          else { marker = L.marker(latlng, {draggable:true}).addTo(map); marker.on('dragend', onMarkerDrag); }
+          // set hidden inputs
+          document.getElementById('latitude').value = latlng.lat.toFixed(6);
+          document.getElementById('longitude').value = latlng.lng.toFixed(6);
+          // update location text field for convenience
+          var locField = document.getElementById('location');
+          if(locField){ locField.value = latlng.lat.toFixed(6) + ', ' + latlng.lng.toFixed(6); }
+          // update Google Maps link
+          try{
+            var g = document.getElementById('openInGoogleMaps');
+            if(g){
+              var url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(latlng.lat.toFixed(6) + ',' + latlng.lng.toFixed(6));
+              g.href = url; g.style.display = 'inline-block';
+            }
+          }catch(e){}
+        }
+
+        function onMarkerDrag(e){
+          var p = e.target.getLatLng();
+          document.getElementById('latitude').value = p.lat.toFixed(6);
+          document.getElementById('longitude').value = p.lng.toFixed(6);
+          var locField = document.getElementById('location');
+          if(locField){ locField.value = p.lat.toFixed(6) + ', ' + p.lng.toFixed(6); }
+          // update Google Maps link when dragging
+          try{
+            var g = document.getElementById('openInGoogleMaps');
+            if(g){
+              var url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.lat.toFixed(6) + ',' + p.lng.toFixed(6));
+              g.href = url; g.style.display = 'inline-block';
+            }
+          }catch(e){}
+        }
+
+        // place marker on map click
+        map.on('click', function(e){ setMarker(e.latlng); });
+
+        // if browser provides geolocation, show a button
+        if(navigator.geolocation){
+          var geoBtn = L.control({position:'topleft'});
+          geoBtn.onAdd = function(){
+            var div = L.DomUtil.create('div','leaflet-bar leaflet-control');
+            div.style.background='#fff'; div.style.padding='6px'; div.style.cursor='pointer';
+            div.title = 'Use my current location';
+            div.innerHTML = '📍';
+            div.onclick = function(){
+              navigator.geolocation.getCurrentPosition(function(pos){
+                var latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
+                map.setView(latlng, 14);
+                setMarker(latlng);
+              }, function(err){ alert('Unable to get your location.'); });
+            };
+            return div;
+          };
+          geoBtn.addTo(map);
+        }
+
+        // If the form was re-rendered with latitude/longitude values, set marker
+        var latVal = document.getElementById('latitude').value;
+        var lonVal = document.getElementById('longitude').value;
+        if(latVal && lonVal){
+          try{
+            var latf = parseFloat(latVal), lonf = parseFloat(lonVal);
+            setMarker(L.latLng(latf, lonf)); map.setView([latf, lonf], 14);
+          }catch(e){}
+        } else {
+          // Check for URL parameters (from government page map click)
+          const urlParams = new URLSearchParams(window.location.search);
+          const urlLat = urlParams.get('lat');
+          const urlLng = urlParams.get('lng');
+          if(urlLat && urlLng){
+            try{
+              var latf = parseFloat(urlLat), lonf = parseFloat(urlLng);
+              setMarker(L.latLng(latf, lonf)); 
+              map.setView([latf, lonf], 14);
+            }catch(e){}
+          } else {
+            // hide Google Maps link if no coords
+            try{ var g2 = document.getElementById('openInGoogleMaps'); if(g2) g2.style.display='none'; }catch(e){}
+          }
+        }
+
+      } catch(e){ console.warn('Map failed to load', e); }
+    })();
+  </script>
+{% include "_report_cta.html" %}
+</body>
+</html>

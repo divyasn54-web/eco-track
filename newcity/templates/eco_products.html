@@ -1,0 +1,367 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Eco Shop — EcoTrack</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+background:linear-gradient(135deg,#e8f5e9 0%,#c8e6c9 100%);
+min-height:100vh;
+padding:20px;
+color:#1b5e20;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+header{
+text-align:center;
+margin-bottom:40px;
+}
+
+header h1{
+font-size:3rem;
+color:#1b5e20;
+margin-bottom:10px;
+}
+
+header p{
+color:#388e3c;
+}
+
+.header-controls{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+margin-bottom:30px;
+gap:20px;
+}
+
+.nav-links{
+display:flex;
+gap:15px;
+}
+
+.nav-links a{
+background:#388e3c;
+color:white;
+padding:10px 18px;
+border-radius:25px;
+text-decoration:none;
+font-weight:600;
+}
+
+.nav-links a:hover{
+background:#1b5e20;
+}
+
+.stats{
+display:flex;
+gap:15px;
+}
+
+.stat-box{
+background:#66bb6a;
+color:white;
+padding:12px 20px;
+border-radius:10px;
+font-weight:600;
+}
+
+.filter-section{
+background:white;
+padding:20px;
+border-radius:15px;
+margin-bottom:30px;
+text-align:center;
+}
+
+.category-buttons{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:10px;
+}
+
+.category-btn{
+background:#81c784;
+color:white;
+padding:10px 18px;
+border-radius:25px;
+text-decoration:none;
+font-weight:600;
+}
+
+.category-btn.active,
+.category-btn:hover{
+background:#2e7d32;
+}
+
+.products-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+gap:25px;
+}
+
+.product-card{
+background:white;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 4px 15px rgba(0,0,0,0.1);
+transition:0.3s;
+}
+
+.product-card:hover{
+transform:translateY(-8px);
+}
+
+.product-image{
+height:200px;
+background:#e8f5e9;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.product-image img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.product-body{
+padding:20px;
+}
+
+.product-badge{
+background:#4caf50;
+color:white;
+padding:4px 10px;
+border-radius:20px;
+font-size:12px;
+}
+
+.product-title{
+font-size:1.2rem;
+font-weight:700;
+margin:10px 0;
+}
+
+.product-desc{
+font-size:0.9rem;
+color:#555;
+}
+
+.price-section{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-top:10px;
+}
+
+.price{
+font-size:1.5rem;
+font-weight:700;
+color:#2e7d32;
+}
+
+.stock-low{
+color:red;
+font-weight:700;
+}
+
+.product-actions{
+display:flex;
+gap:10px;
+margin-top:15px;
+}
+
+.btn{
+flex:1;
+padding:10px;
+border:none;
+border-radius:8px;
+font-weight:700;
+cursor:pointer;
+text-decoration:none;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.btn-primary{
+background:#66bb6a;
+color:white;
+}
+
+.btn-primary:hover{
+background:#2e7d32;
+}
+
+.btn-secondary{
+background:#e8f5e9;
+border:2px solid #81c784;
+color:#2e7d32;
+}
+
+
+.empty-state{
+text-align:center;
+padding:60px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<h1>🌿 GreenShop</h1>
+<p>Sustainable Living Delivered</p>
+</header>
+
+<div class="header-controls">
+
+<div class="nav-links">
+<a href="/">🏠 Home</a>
+<a href="/cart/">🛒 Cart</a>
+<a href="/awareness/">📚 Learn</a>
+</div>
+
+<div class="stats">
+<div class="stat-box">📦 {{ products.count }} Products</div>
+<div class="stat-box">🌱 Eco Friendly</div>
+</div>
+
+
+</div>
+
+<div class="filter-section">
+
+<h3>Browse by Category</h3>
+
+<div class="category-buttons">
+
+<a href="/eco-products/" class="category-btn {% if not selected_category %}active{% endif %}">
+All
+</a>
+
+{% for cat in categories %}
+<a href="?category={{ cat }}" class="category-btn {% if cat == selected_category %}active{% endif %}">
+{{ cat|title }}
+</a>
+{% endfor %}
+
+</div>
+</div>
+
+<div class="products-grid">
+
+{% for product in products %}
+
+<div class="product-card">
+
+<div class="product-image">
+
+{% if product.image %}
+<img src="{{ product.image.url }}" alt="{{ product.name }}">
+{% else %}
+<img src="{% static 'images/eco_placeholder.png' %}" alt="Eco product placeholder">
+{% endif %}
+
+</div>
+
+<div class="product-body">
+
+<span class="product-badge">{{ product.get_category_display|upper }}</span>
+
+<h3 class="product-title">{{ product.name }}</h3>
+
+<p class="product-desc">
+{{ product.description|truncatechars:80 }}
+</p>
+
+<div class="price-section">
+
+<div class="price">₹{{ product.price }}</div>
+
+<div class="{% if product.stock_quantity < 5 %}stock-low{% endif %}">
+{% if product.stock_quantity > 0 %}
+Stock: {{ product.stock_quantity }}
+{% else %}
+Out of Stock
+{% endif %}
+</div>
+
+</div>
+
+<div class="product-actions">
+
+<a href="{% url 'buy_eco_product' product.id %}" class="btn btn-primary" style="flex:1; text-align:center;">💳 Buy Now</a>
+
+<a href="{% url 'eco_product_detail' product.id %}" class="btn btn-secondary">
+View
+</a>
+
+{% if user.is_authenticated %}
+
+{% if product.stock_quantity > 0 %}
+
+<form method="post" action="{% url 'add_to_cart' product.id %}" style="flex:1;">
+{% csrf_token %}
+<input type="hidden" name="quantity" value="1">
+<button type="submit" class="btn btn-primary">Add</button>
+</form>
+
+{% else %}
+
+<button class="btn" style="background:#ccc;">Out</button>
+
+{% endif %}
+
+{% else %}
+
+<a href="{% url 'login' %}" class="btn btn-primary">Login</a>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</div>
+
+{% empty %}
+
+<div class="empty-state">
+<h3>No Products Found</h3>
+<p>Please try another category.</p>
+<a href="/eco-products/" class="btn btn-primary">View All</a>
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+{% include "_report_cta.html" %}
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>About | EcoTrack </title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/logo.css' %}?v=2" rel="stylesheet" />
+  <style>
+    body{font-family:'Poppins',sans-serif;background:transparent !important;color:#e8e8ff;margin:0;padding:20px}
+    header{background:#2e7d32;color:#fff;padding:20px;position:sticky;top:0;z-index:100;border-radius:8px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+    header h1{font-size:1.8rem;flex:1;margin:0;text-align:center}
+    header nav{flex:1;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    header nav a{color:#c8e6c9;text-decoration:none;font-weight:600;transition:0.3s;font-size:0.9rem}
+    header nav a:hover{color:#fff}
+    .about-wrap{max-width:1000px;margin:28px auto;padding:26px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.06)}
+    h1{color:#145214;margin-bottom:10px;font-size:2rem}
+    p{color:#365a35;line-height:1.6;font-size:1.05rem}
+    .slogans{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+    .slogan-pill{background:#e8f5e9;border-radius:20px;padding:8px 14px;color:#145214;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,0.05)}
+    .proverb{background:#fffbe6;padding:12px;border-left:4px solid #ffd54f;border-radius:6px;color:#4b3b00;margin:12px 0}
+    .tips{background:#f6fff5;padding:14px;border-radius:10px;margin-top:12px}
+    .btn{display:inline-block;background:#66bb6a;padding:10px 20px;border-radius:24px;color:white;text-decoration:none;font-weight:700;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-shadow:0.5px 0.5px 0 rgba(0,0,0,0.1)}
+    .btn-secondary{background:#2e7d32;margin-left:10px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-shadow:0.5px 0.5px 0 rgba(0,0,0,0.1)}
+    @media (max-width:700px){.slogans{flex-direction:column;align-items:center}}
+    /* Floating decorative leaves */
+    .float-leaf {position:fixed;pointer-events:none;opacity:0.15;z-index:0;font-size:3rem;}
+    @keyframes float {0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-30px) rotate(10deg);}}
+    .float-leaf {animation:float 6s ease-in-out infinite;}
+    .float-leaf:nth-child(1) {top:15%;left:5%;animation-delay:0s;}
+    .float-leaf:nth-child(2) {top:25%;right:10%;animation-delay:1s;font-size:2.5rem;}
+    .float-leaf:nth-child(3) {bottom:20%;left:10%;animation-delay:2s;}
+    .float-leaf:nth-child(4) {bottom:10%;right:5%;animation-delay:1.5s;font-size:2rem;}
+  </style>
+</head>
+<body>
+  <!-- Floating decorative leaves -->
+  <div class="float-leaf">🍃</div>
+  <div class="float-leaf">🌿</div>
+  <div class="float-leaf">🌱</div>
+  <div class="float-leaf">🌳</div>
+  <header>
+    <h1>🌿 About Green City</h1>
+    <nav>
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'report_pollution' %}">Report</a>
+      <a href="{% url 'eco_products' %}">Eco Shop</a>
+      <a href="{% url 'view_cart' %}">Cart</a>
+      <a href="{% url 'volunteer_list' %}">Volunteers</a>
+      <a href="{% url 'government_list' %}">Government</a>
+      <a href="{% url 'awareness' %}">Awareness</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      <a href="{% url 'register' %}">Register</a>
+      <a href="{% url 'login' %}">Login</a>
+    </nav>
+    <div class="header-logo-container">
+      <div class="divya-logo">
+        <div class="d-logo" style="background-image:url({% static 'images/ecotrack-symbol.svg' %});background-size:cover;background-position:center;background-repeat:no-repeat;" aria-hidden="true"></div>
+        <div class="logo-text">
+          <div class="divya">Divya SN and Umme Habeeba</div>
+          <span class="tagline">EcoTrack</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="about-wrap">
+    <h1>About EcoTrack 🌿</h1>
+    <p>EcoTrack is a community-powered platform that makes it easy for residents to report pollution, track local environmental issues, and act together to restore clean, healthy spaces.</p>
+
+    <div class="slogans" aria-hidden="false">
+      <div class="slogan-pill">Clean streets, healthy communities.</div>
+      <div class="slogan-pill">Report it — protect it.</div>
+      <div class="slogan-pill">Small actions, big impact.</div>
+      <div class="slogan-pill">See it. Say it. Stop it.</div>
+      <div class="slogan-pill">Care for nature, care for life.</div>
+    </div>
+
+    <h2 style="color:#2e7d32;margin-top:18px">Proverbs & Wise Lines</h2>
+    <div class="proverb">"The earth does not belong to us; we belong to the earth."</div>
+    <div class="proverb">"A clean neighborhood is the mirror of its people."</div>
+    <div class="proverb">"He who plants a tree, plants hope."</div>
+
+    <h2 style="color:#2e7d32;margin-top:18px">Cleanliness — Simple Ways to Help</h2>
+    <div class="tips">
+      <ul style="text-align:left;line-height:1.8;margin:0;padding-left:18px;color:#365a35">
+        <li>Choose reusable bags, bottles and containers to reduce single-use plastic.</li>
+        <li>Separate recyclables and dispose of hazardous waste properly.</li>
+        <li>Report pollution with accurate location details and photos when safe to do so.</li>
+        <li>Join or organize local cleanups — even one hour makes a difference.</li>
+        <li>Plant native trees and plants — they improve air quality and provide habitat.</li>
+      </ul>
+    </div>
+
+    <h2 style="color:#2e7d32;margin-top:18px">Community Promises</h2>
+    <p style="color:#23512a">We pledge to act responsibly: to report pollution, pick up litter when safe, support clean policies, and encourage our neighbors to protect our shared environment.</p>
+
+    <div style="margin-top:20px;text-align:center">
+      <a href="{% url 'report_pollution' %}" class="btn">Report Pollution</a>
+      <a href="{% url 'pollution_reports_list' %}" class="btn btn-secondary">View Reports</a>
+    </div>
+  </div>
+
+
+{% include "_report_cta.html" %}
+</body>
+</html>
+

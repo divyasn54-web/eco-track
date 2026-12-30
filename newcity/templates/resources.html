@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help & Resources | Green City</title>
+  {% load static %}
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box;}
+    html {font-family:'Poppins',sans-serif;color:#e8e8ff;}
+    body {background:transparent !important;line-height:1.6;}
+    
+    /* Floating leaves */
+    .float-leaf {position:fixed;pointer-events:none;opacity:0.15;z-index:0;font-size:3rem;}
+    @keyframes float {0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-30px) rotate(10deg);}}
+    .float-leaf {animation:float 6s ease-in-out infinite;}
+    .float-leaf:nth-child(1) {top:15%;left:5%;animation-delay:0s;}
+    .float-leaf:nth-child(2) {top:25%;right:10%;animation-delay:1s;font-size:2.5rem;}
+    .float-leaf:nth-child(3) {bottom:20%;left:10%;animation-delay:2s;}
+    .float-leaf:nth-child(4) {bottom:10%;right:5%;animation-delay:1.5s;font-size:2rem;}
+    
+    /* Header & Logo */
+    header {background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;padding:20px;text-align:center;position:relative;z-index:10;}
+    header h1 {font-size:2rem;margin-bottom:15px;}
+    header nav {display:flex;justify-content:center;flex-wrap:wrap;gap:15px;margin-bottom:20px;}
+    header nav a {color:#fff;text-decoration:none;font-weight:600;font-size:0.95rem;transition:0.3s;border-bottom:2px solid transparent;}
+    header nav a:hover {border-bottom-color:#fff;transform:translateY(-2px);}
+    
+    .header-logo-container {position:relative;z-index:10;}
+    .divya-logo {display:flex;align-items:center;justify-content:center;gap:12px;margin-top:15px;}
+    .d-logo {background:linear-gradient(135deg,#66bb6a,#1b5e20);color:#fff;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.8rem;box-shadow:0 4px 12px rgba(0,0,0,0.2);animation:pulse 2s ease-in-out infinite;}
+    @keyframes pulse {0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+    .logo-text {text-align:left;}
+    .divya {font-weight:700;font-size:1.1rem;color:#fff;}
+    .tagline {font-size:0.8rem;color:#c8e6c9;display:block;}
+    
+    .container {max-width:1200px;margin:40px auto;padding:0 20px;position:relative;z-index:5;}
+    
+    /* Main sections */
+    .section {margin-bottom:50px;background:#fff;padding:30px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08);}
+    .section h2 {color:#2e7d32;font-size:1.8rem;margin-bottom:25px;display:flex;align-items:center;gap:10px;border-bottom:3px solid #66bb6a;padding-bottom:12px;}
+    
+    /* YouTube Section */
+    .youtube-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+    .youtube-card {background:#f8f9fa;border:1px solid #e0e0e0;border-radius:10px;padding:20px;transition:0.3s;cursor:pointer;}
+    .youtube-card:hover {transform:translateY(-8px);box-shadow:0 8px 20px rgba(255,0,0,0.15);border-color:#ff0000;}
+    .youtube-card .icon {font-size:2.5rem;margin-bottom:10px;}
+    .youtube-card .channel {color:#999;font-size:0.85rem;margin-bottom:8px;}
+    .youtube-card h3 {color:#2e7d32;font-size:1.1rem;margin-bottom:12px;}
+    .youtube-card a {display:inline-block;padding:10px 20px;background:#ff0000;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;transition:0.3s;font-size:0.9rem;}
+    .youtube-card a:hover {background:#cc0000;}
+    
+    /* WhatsApp Section */
+    .whatsapp-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+    .whatsapp-card {background:#e8f5e9;border:2px solid #66bb6a;border-radius:10px;padding:25px;transition:0.3s;}
+    .whatsapp-card:hover {transform:translateY(-8px);box-shadow:0 8px 20px rgba(37,211,102,0.2);}
+    .whatsapp-card .icon {font-size:2.5rem;margin-bottom:10px;}
+    .whatsapp-card h3 {color:#1b5e20;font-size:1.1rem;margin-bottom:8px;}
+    .whatsapp-card .description {color:#555;font-size:0.95rem;margin-bottom:15px;}
+    .whatsapp-card a {display:inline-block;padding:12px 20px;background:#25d366;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;transition:0.3s;font-size:0.9rem;}
+    .whatsapp-card a:hover {background:#20ba5a;transform:scale(1.05);}
+    
+    /* Social Media Section */
+    .social-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;}
+    .social-card {background:#f5f5f5;border-left:4px solid #2e7d32;border-radius:8px;padding:20px;transition:0.3s;}
+    .social-card:hover {transform:translateX(8px);box-shadow:0 6px 18px rgba(46,125,50,0.2);}
+    .social-card .icon {font-size:2rem;margin-bottom:10px;}
+    .social-card .platform {color:#2e7d32;font-weight:700;font-size:1rem;}
+    .social-card .handle {color:#999;font-size:0.85rem;margin:5px 0;}
+    .social-card .description {color:#666;font-size:0.9rem;margin:10px 0;}
+    .social-card a {display:inline-block;margin-top:12px;padding:10px 16px;background:#2e7d32;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;transition:0.3s;font-size:0.85rem;}
+    .social-card a:hover {background:#1b5e20;text-decoration:underline;}
+    
+    /* Apps Section */
+    .apps-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;}
+    .app-card {background:#fff3e0;border:2px solid #ff9800;border-radius:10px;padding:25px;text-align:center;transition:0.3s;}
+    .app-card:hover {transform:scale(1.05);box-shadow:0 8px 20px rgba(255,152,0,0.2);}
+    .app-card .icon {font-size:2.5rem;margin-bottom:12px;}
+    .app-card h3 {color:#e65100;font-size:1.1rem;margin-bottom:10px;}
+    .app-card .description {color:#555;font-size:0.9rem;margin-bottom:15px;}
+    .app-card a {display:inline-block;padding:12px 20px;background:#ff9800;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;transition:0.3s;font-size:0.9rem;}
+    .app-card a:hover {background:#f57c00;}
+    
+    /* Tips Section */
+    .tips-box {background:#f1f8e9;border-left:4px solid #66bb6a;padding:20px;border-radius:8px;margin-top:30px;}
+    .tips-box h3 {color:#2e7d32;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+    .tips-box ul {margin-left:20px;color:#333;}
+    .tips-box li {margin-bottom:8px;line-height:1.6;}
+    
+    /* Footer */
+    footer {background:#1b5e20;color:#fff;text-align:center;padding:20px;margin-top:60px;position:relative;z-index:10;}
+    footer a {color:#c8e6c9;text-decoration:none;font-weight:600;}
+    footer a:hover {text-decoration:underline;}
+    
+    /* Responsive */
+    @media (max-width:768px) {
+      header h1 {font-size:1.5rem;}
+      header nav {gap:10px;}
+      header nav a {font-size:0.85rem;}
+      .section {padding:20px;}
+      .section h2 {font-size:1.4rem;}
+      .youtube-grid, .whatsapp-grid, .social-grid, .apps-grid {grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating decorative leaves -->
+  <div class="float-leaf">🍃</div>
+  <div class="float-leaf">🌿</div>
+  <div class="float-leaf">🌱</div>
+  <div class="float-leaf">🌳</div>
+
+  <header>
+    <h1>🌍 Help & Resources</h1>
+    <nav>
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'report_pollution' %}">Report</a>
+      <a href="{% url 'pollution_reports_list' %}">Hotspots</a>
+      <a href="{% url 'volunteer_list' %}">Volunteers</a>
+      <a href="{% url 'government_list' %}">Government</a>
+      <a href="{% url 'awareness' %}">Awareness</a>
+      <a href="{% url 'about' %}">About</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      <a href="{% url 'register' %}">Register</a>
+      <a href="{% url 'login' %}">Login</a>
+    </nav>
+    <div class="header-logo-container">
+      <div class="divya-logo">
+        <div class="d-logo" style="background-image:url({% static 'images/ecotrack-symbol.svg' %});background-size:cover;background-position:center;background-repeat:no-repeat;" aria-hidden="true"></div>
+        <div class="logo-text">
+          <div class="divya">Divya SN</div>
+          <span class="tagline">Green-City</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- YouTube Channels -->
+    <div class="section">
+      <h2>🎥 YouTube Channels & Tutorials</h2>
+      <p style="margin-bottom:20px;color:#666;">Watch educational videos about pollution, cleanup, and environmental protection</p>
+      <div class="youtube-grid">
+        {% for video in resources_data.youtube %}
+          <div class="youtube-card">
+            <div class="icon">{{ video.icon }}</div>
+            <div class="channel">{{ video.channel }}</div>
+            <h3>{{ video.title }}</h3>
+            <a href="{{ video.url }}" target="_blank">Watch Now →</a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- WhatsApp Groups -->
+    <div class="section">
+      <h2>💬 WhatsApp Communities</h2>
+      <p style="margin-bottom:20px;color:#666;">Join active WhatsApp groups to connect with local environmental activists and volunteers</p>
+      <div class="whatsapp-grid">
+        {% for group in resources_data.whatsapp %}
+          <div class="whatsapp-card">
+            <div class="icon">{{ group.icon }}</div>
+            <h3>{{ group.title }}</h3>
+            <div class="description">{{ group.description }}</div>
+            <a href="https://wa.me/{{ group.phone|slice:'4:' }}" target="_blank">Join on WhatsApp</a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Social Media Platforms -->
+    <div class="section">
+      <h2>📱 Social Media & Communities</h2>
+      <p style="margin-bottom:20px;color:#666;">Follow us and join discussions on various social platforms</p>
+      <div class="social-grid">
+        {% for social in resources_data.social %}
+          <div class="social-card">
+            <div class="icon">{{ social.icon }}</div>
+            <div class="platform">{{ social.platform }}</div>
+            <div class="handle">{{ social.handle }}</div>
+            <div class="description">{{ social.description }}</div>
+            <a href="{{ social.url }}" target="_blank">Visit →</a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Environmental Apps -->
+    <div class="section">
+      <h2>📲 Useful Environmental Apps</h2>
+      <p style="margin-bottom:20px;color:#666;">Download and use these apps to contribute to environmental conservation</p>
+      <div class="apps-grid">
+        {% for app in resources_data.apps %}
+          <div class="app-card">
+            <div class="icon">{{ app.icon }}</div>
+            <h3>{{ app.name }}</h3>
+            <div class="description">{{ app.description }}</div>
+            {% if app.url %}
+              <a href="{{ app.url }}" target="_blank">Learn More →</a>
+            {% else %}
+              {% if app.ideas %}
+                <div class="ideas" style="text-align:left;margin-top:8px;color:#333">
+                  <strong>Creative ideas for {{ app.name }}:</strong>
+                  <ul style="margin-top:8px;margin-left:18px;color:#333">
+                    {% for idea in app.ideas %}
+                      <li>{{ idea }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% else %}
+                <div class="ideas" style="text-align:left;margin-top:8px;color:#333">
+                  <strong>Creative ideas:</strong>
+                  <ul style="margin-top:8px;margin-left:18px;color:#333">
+                    <li>Use the app to log local environmental observations and share with neighbours.</li>
+                    <li>Coordinate a micro-cleanup using the app's location or reporting features.</li>
+                    <li>Create a community data map — collect photos and notes, then share results at a local meet.</li>
+                  </ul>
+                </div>
+              {% endif %}
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Quick Tips -->
+    <div class="tips-box">
+      <h3>💡 Quick Tips for Maximum Impact</h3>
+      <ul>
+        <li>✅ Subscribe to environmental YouTube channels for regular updates and tutorials</li>
+        <li>✅ Join WhatsApp groups to stay connected with local cleanup events</li>
+        <li>✅ Follow environmental accounts on Instagram and Twitter for inspiration</li>
+        <li>✅ Download apps to track your environmental contributions</li>
+        <li>✅ Share resources with friends to spread awareness</li>
+        <li>✅ Participate in online challenges and community events</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 Green City | Together We Build a Cleaner Tomorrow 🌿</p>
+    <p style="margin-top:10px;"><a href="{% url 'contact' %}">Contact Us</a> | <a href="{% url 'about' %}">About</a> | <a href="{% url 'refer' %}">Resources</a></p>
+  </footer>
+{% include "_report_cta.html" %}
+</body>
+</html>

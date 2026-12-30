@@ -1,0 +1,44 @@
+<style>
+  .report-quick-action {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    max-width: calc(100vw - 32px);
+    padding: 13px 18px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #c62828;
+    color: #fff;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .28);
+    font: 700 1rem/1.2 Arial, sans-serif;
+    text-decoration: none;
+  }
+  .report-quick-action:hover,
+  .report-quick-action:focus-visible {
+    background: #9f1d1d;
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .report-quick-action:focus-visible {
+    outline: 3px solid #ffca28;
+    outline-offset: 3px;
+  }
+  @media (max-width: 520px) {
+    .report-quick-action {
+      right: 12px;
+      bottom: 12px;
+      padding: 11px 14px;
+      font-size: .92rem;
+    }
+  }
+</style>
+<a class="report-quick-action"
+   href="{% if request.resolver_match.url_name == 'report_pollution' %}#report-form{% else %}{% url 'report_pollution' %}{% endif %}"
+   aria-label="{% if request.resolver_match.url_name == 'report_pollution' %}Jump to the pollution report form{% else %}Report a pollution or environmental issue{% endif %}">
+  <span aria-hidden="true">🚨</span>
+  <span>{% if request.resolver_match.url_name == 'report_pollution' %}Go to report form{% else %}Report an issue{% endif %}</span>
+</a>

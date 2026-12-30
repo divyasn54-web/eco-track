@@ -1,0 +1,31 @@
+<div class="info-panel" style="max-width:1100px;margin:28px auto;padding:18px;background:rgba(255,255,255,0.95);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.06);color:#2e7d32;font-family:'Poppins',sans-serif;">
+  <!-- Quick nav links -->
+  <div style="text-align:center;margin-bottom:16px;font-size:0.9rem">
+    <a href="{% url 'home' %}" style="color:#2e7d32;margin:0 6px;text-decoration:none;font-weight:600">Home</a> |
+    <a href="{% url 'report_pollution' %}" style="color:#2e7d32;margin:0 6px;text-decoration:none;font-weight:600">Report</a> |
+    <a href="{% url 'pollution_reports_list' %}" style="color:#2e7d32;margin:0 6px;text-decoration:none;font-weight:600">View Reports</a> |
+    <a href="{% url 'about' %}" style="color:#2e7d32;margin:0 6px;text-decoration:none;font-weight:600">About</a> |
+    <a href="{% url 'contact' %}" style="color:#2e7d32;margin:0 6px;text-decoration:none;font-weight:600">Contact</a>
+  </div>
+
+  <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;">
+    <div style="flex:1;min-width:220px">
+      <h3 style="margin-bottom:8px;color:#145214">About EcoTrack</h3>
+      <p style="margin:0;color:#365a35">EcoTrack is a community platform to report and track local pollution incidents. Your reports help raise awareness and prompt action.</p>
+    </div>
+
+    <div style="flex:1;min-width:220px">
+      <h3 style="margin-bottom:8px;color:#145214">How to report</h3>
+      <p style="margin:0;color:#365a35">Click "Report Pollution" and provide a clear location, type, severity and a short description. Adding an image helps verification.</p>
+    </div>
+
+    <div style="flex:1;min-width:220px">
+      <h3 style="margin-bottom:8px;color:#145214">Quick Tips</h3>
+      <ul style="margin:0 0 0 18px;color:#365a35">
+        <li>Note recognizable landmarks for better location accuracy.</li>
+        <li>Use photos when safe — avoid endangering yourself.</li>
+        <li>Keep descriptions concise and factual.</li>
+      </ul>
+    </div>
+  </div>
+</div>

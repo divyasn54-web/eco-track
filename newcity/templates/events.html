@@ -1,0 +1,126 @@
+<!doctype html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Events — Green City</title>
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet" />
+  <style>
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;line-height:1.5;color:#e8e8ff;margin:0;padding:24px;background:transparent !important}
+    .container{max-width:980px;margin:0 auto}
+    header h1{color:#2e7d32;margin-bottom:6px}
+    .intro{background:#ffffff;border-radius:10px;padding:18px;margin-bottom:18px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+    .events-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+    .event-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,0.05);display:flex;flex-direction:column}
+    .event-image{height:140px;border-radius:8px;background:#e9f5eb;margin-bottom:10px;background-size:cover;background-position:center}
+    .event-meta{font-size:0.9rem;color:#3b6b45;margin-bottom:8px;font-weight:700}
+    .event-title{font-size:1.05rem;color:#123a22;margin:0 0 8px}
+    .event-summary{flex:1;color:#365a35;margin-bottom:12px}
+    .event-footer{display:flex;gap:8px;align-items:center}
+    .btn{display:inline-block;background:#66bb6a;padding:10px 16px;border-radius:20px;color:white;text-decoration:none;font-weight:700;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-shadow:0.5px 0.5px 0 rgba(0,0,0,0.1)}
+    .btn-secondary{background:#2e7d32;color:#fff;padding:8px 12px;border-radius:16px;text-decoration:none;font-weight:700;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-shadow:0.5px 0.5px 0 rgba(0,0,0,0.08)}
+    .tags{display:flex;gap:6px;flex-wrap:wrap}
+    .tag{background:#eef8ee;color:#2e7d32;padding:6px 8px;border-radius:999px;font-size:0.8rem}
+    .date-pill{background:#e8f5e9;color:#145214;padding:6px 10px;border-radius:8px;font-weight:700}
+    @media (max-width:600px){body{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Upcoming Events & Rallies</h1>
+      <p class="intro">Join local cleanups, rallies, and workshops — bring friends and family, learn practical zero-waste tips, and make your neighbourhood brighter. Want to add an event? <a href="{% url 'add_event' %}">Share an event</a> and we'll review it for publishing.</p>
+    </header>
+
+    <section>
+      <form method="get" style="max-width:980px;margin:0 auto 12px;display:flex;gap:8px;align-items:center">
+        <label style="font-weight:700;color:#2e7d32">Tag</label>
+          <select name="tag" style="padding:8px;border-radius:8px">
+          <option value="">All</option>
+          {% for t in available_tags %}
+            <option value="{{ t }}" {% if t == selected_tag %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+        <label style="font-weight:700;color:#2e7d32">Month</label>
+        <input type="month" name="month" value="{{ selected_month }}" style="padding:8px;border-radius:8px" />
+        <button class="btn" type="submit">Filter</button>
+        <a class="btn-secondary" href="{% url 'events' %}">Clear</a>
+      </form>
+
+      <div class="events-grid" aria-live="polite">
+      {% for e in upcoming %}
+      <article class="event-card" role="article">
+        <div class="event-image" style="background-image:url('{{ e.image }}');" aria-hidden="true"></div>
+        <div class="event-meta"><span class="date-pill">{{ e.date }}</span> &nbsp; <span style="font-weight:600">{{ e.location }}</span></div>
+        <h3 class="event-title">{{ e.title }}</h3>
+        <div class="event-summary">{{ e.summary }}</div>
+        <div class="event-footer">
+          <div class="tags">
+            {% for t in e.tags %}<div class="tag">{{ t }}</div>{% endfor %}
+          </div>
+          <div style="flex:1"></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn join-btn" data-event-id="{{ e.id }}">Join</button>
+            <div style="font-size:0.9rem;color:#2e7d32;font-weight:700;margin-left:6px">Attendees: <span class="att-count" data-event-id="{{ e.id }}">{{ e.attendee_count }}</span></div>
+            <a class="btn-secondary" href="{% url 'add_event' %}">Share Event</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+      </div>
+
+      <script>
+        // CSRF helper
+        function getCookie(name) {
+          let cookieValue = null;
+          if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+              const cookie = cookies[i].trim();
+              if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+              }
+            }
+          }
+          return cookieValue;
+        }
+
+        document.querySelectorAll('.join-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const id = btn.dataset.eventId || btn.getAttribute('data-event-id');
+            // quick prompt for optional name/email
+            const name = prompt('Your name (optional)') || '';
+            const email = prompt('Your email (optional)') || '';
+            btn.disabled = true;
+            const resp = await fetch(`/events/${id}/rsvp/`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                'X-CSRFToken': getCookie('csrftoken')
+              },
+              body: new URLSearchParams({name: name, email: email})
+            });
+            const data = await resp.json();
+            alert(data.message || 'Response received');
+            if (data.success && data.count !== undefined) {
+              const span = document.querySelector('.att-count[data-event-id="' + id + '"]');
+              if (span) span.innerText = data.count;
+              btn.innerText = 'Joined';
+            } else {
+              btn.disabled = false;
+            }
+          });
+        });
+      </script>
+    </section>
+
+    <footer style="margin-top:20px;text-align:center">
+      <a class="btn" href="{% url 'report_pollution' %}">Report Pollution</a>
+      <a class="btn btn-secondary" href="{% url 'awareness' %}">Learn More</a>
+    </footer>
+  </div>
+{% include "_report_cta.html" %}
+</body>
+</html>

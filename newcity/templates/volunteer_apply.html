@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer Application | Green City</title>
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; min-height: 100vh; background: #f1f8e9; color: #263238; font-family: Arial, sans-serif; }
+    main { max-width: 700px; margin: 32px auto; padding: 28px; background: #fff; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+    h1 { margin-top: 0; color: #2e7d32; }
+    .intro { color: #52615a; line-height: 1.6; }
+    .form-field { margin: 18px 0; }
+    label { display: block; margin-bottom: 6px; color: #245c29; font-weight: 700; }
+    input, select, textarea { width: 100%; padding: 11px; border: 1px solid #a5d6a7; border-radius: 7px; font: inherit; }
+    input:focus, select:focus, textarea:focus { outline: 3px solid rgba(46,125,50,.18); border-color: #2e7d32; }
+    .help, .errorlist { color: #b3261e; font-size: .9rem; }
+    .errorlist { margin: 5px 0 0; padding-left: 20px; }
+    button, .back { display: inline-block; padding: 11px 18px; border: 0; border-radius: 7px; background: #2e7d32; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+    button:hover, .back:hover { background: #1b5e20; }
+    .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 22px; }
+    @media (max-width: 520px) { body { padding: 12px; } main { margin: 12px auto; padding: 20px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🤝 Volunteer Application</h1>
+    <p class="intro">Share your details to join the community directory. An administrator reviews each application before it becomes publicly visible. Government directory entries are verified and maintained by administrators.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <div class="actions">
+        <button type="submit">Submit for review</button>
+        <a class="back" href="{% url 'volunteer_list' %}">Back to volunteers</a>
+      </div>
+    </form>
+  </main>
+{% include "_report_cta.html" %}
+</body>
+</html>

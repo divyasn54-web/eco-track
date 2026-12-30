@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ official.name }} | Green City</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="{% static 'css/decorations.css' %}" rel="stylesheet" />
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body {background:transparent !important;color:#e8e8ff;}
+    header {background:#1565c0;color:#fff;padding:20px;text-align:center;position:sticky;top:0;z-index:100;}
+    header h1 {font-size:1.8rem;}
+    .nav-links {display:flex;justify-content:center;gap:15px;margin-top:10px;flex-wrap:wrap;font-size:0.9rem;}
+    .nav-links a {color:#e0f2f1;text-decoration:none;font-weight:600;}
+    .nav-links a:hover {color:#fff;}
+    .container {max-width:900px;margin:30px auto;padding:20px;}
+    .profile-section {background:#fff;padding:30px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.1);margin-bottom:30px;}
+    .profile-header {display:flex;gap:30px;align-items:flex-start;margin-bottom:30px;flex-wrap:wrap;}
+    .profile-image {width:150px;height:150px;border-radius:12px;background:#e3f2fd;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden;}
+    .profile-image img {width:100%;height:100%;object-fit:cover;}
+    .profile-info h1 {color:#1565c0;font-size:2rem;margin-bottom:10px;}
+    .profile-position {color:#1976d2;font-size:1.1rem;font-weight:600;margin-bottom:8px;}
+    .profile-badge {display:inline-block;background:#fff3e0;color:#e65100;padding:8px 16px;border-radius:20px;font-weight:600;margin:5px 5px 5px 0;border:1px solid #ffb74d;}
+    .contact-box {background:#e3f2fd;padding:20px;border-radius:8px;margin:15px 0;border-left:4px solid #42a5f5;}
+    .contact-item {display:flex;align-items:center;gap:12px;margin:10px 0;}
+    .contact-item strong {color:#1565c0;min-width:100px;}
+    .contact-item a {color:#1565c0;text-decoration:none;font-weight:600;}
+    .contact-item a:hover {text-decoration:underline;}
+    .info-box {background:#f3e5f5;padding:15px;border-radius:8px;margin:12px 0;border-left:4px solid #ab47bc;}
+    .info-box h4 {color:#6a1b9a;margin-bottom:8px;}
+    .info-box p {color:#555;font-size:0.95rem;line-height:1.6;}
+    .info-section {margin:20px 0;}
+    .info-section h3 {color:#1565c0;font-size:1.3rem;margin-bottom:10px;border-bottom:2px solid #42a5f5;padding-bottom:8px;}
+    .info-section p {color:#555;line-height:1.8;font-size:0.95rem;}
+    .hotspots-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px;margin:15px 0;}
+    .hotspot-item {background:#e3f2fd;padding:15px;border-radius:8px;border-left:4px solid #42a5f5;}
+    .hotspot-item h4 {color:#1565c0;margin-bottom:5px;}
+    .hotspot-item p {color:#666;font-size:0.9rem;}
+    .btn {display:inline-block;padding:12px 24px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer;text-decoration:none;font-weight:600;transition:0.3s;}
+    .btn:hover {background:#0d47a1;transform:translateY(-2px);}
+    .back-btn {background:#42a5f5;}
+    .back-btn:hover {background:#1e88e5;}
+    footer {background:#0d47a1;color:#fff;text-align:center;padding:15px;margin-top:50px;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏛️ Government Official Profile</h1>
+    <div class="nav-links">
+      <a href="{% url 'home' %}">← Home</a>
+      <a href="{% url 'government_list' %}">← All Officials</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="profile-section">
+      <div class="profile-header">
+        <div class="profile-image">
+          {% if official.profile_image %}
+            <img src="{{ official.profile_image.url }}" alt="{{ official.name }}">
+          {% else %}
+            🏛️
+          {% endif %}
+        </div>
+        <div class="profile-info">
+          <h1>{{ official.name }}</h1>
+          <div class="profile-position">{{ official.position }}</div>
+          <div>
+            <span class="profile-badge">📋 {{ official.get_department_display }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-box">
+        <h3 style="color:#1565c0;margin-bottom:15px;">📞 Contact & Helpline</h3>
+        {% if official.email %}
+          <div class="contact-item">
+            <strong>📧 Email:</strong>
+            <a href="mailto:{{ official.email }}">{{ official.email }}</a>
+          </div>
+        {% endif %}
+        {% if official.phone %}
+          <div class="contact-item">
+            <strong>📞 Helpline:</strong>
+            <a href="tel:{{ official.phone }}" style="font-weight:700;">{{ official.phone }}</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="info-box">
+        <h4>🏢 Office Location</h4>
+        <p>{{ official.office_location }}</p>
+      </div>
+
+      {% if official.jurisdiction_area %}
+        <div class="info-box">
+          <h4>🗺️ Jurisdiction Area</h4>
+          <p>{{ official.jurisdiction_area }}</p>
+        </div>
+      {% endif %}
+
+      {% if official.designation_date %}
+        <div class="info-box">
+          <h4>📅 In Position Since</h4>
+          <p>{{ official.designation_date|date:"B d, Y" }}</p>
+        </div>
+      {% endif %}
+
+      {% if official.description %}
+        <div class="info-section">
+          <h3>ℹ️ Responsibilities & Initiatives</h3>
+          <p>{{ official.description }}</p>
+        </div>
+      {% endif %}
+
+      {% if official.hotspots_monitored.all %}
+        <div class="info-section">
+          <h3>🌍 Monitored Hotspots</h3>
+          <div class="hotspots-list">
+            {% for hotspot in official.hotspots_monitored.all %}
+              <div class="hotspot-item">
+                <h4>{{ hotspot.name }}</h4>
+                <p>📍 {{ hotspot.location }}</p>
+                <a href="{% url 'pollution_reports_list' %}" style="color:#1565c0;font-weight:600;text-decoration:none;">View Hotspots →</a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div style="margin-top:30px;">
+        <a href="{% url 'government_list' %}" class="btn back-btn">← Back to Officials</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 EcoTrack | Government Transparency & Accountability 🌍</p>
+  </footer>
+{% include "_report_cta.html" %}
+</body>
+</html>
